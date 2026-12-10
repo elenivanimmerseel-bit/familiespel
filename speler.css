@@ -1,0 +1,89 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  --pc: #ff7a1a;
+  font-family: ui-rounded, system-ui, sans-serif;
+  background: linear-gradient(180deg, #fff4d6, #ffd99a);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+svg { display: block; }
+#app { position: fixed; inset: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+
+/* verbinden */
+.connecting { position: fixed; inset: 0; display: none; place-items: center; grid-auto-flow: column; gap: 4vw; background: rgba(255, 233, 184, .85); z-index: 20; align-content: center; justify-content: center; }
+body[data-net="connecting"] .connecting, body[data-net="lost"] .connecting { display: grid; }
+.connecting i { width: 7vw; height: 7vw; border-radius: 50%; background: #ff7a1a; animation: blink 1.2s infinite; }
+.connecting i:nth-child(2) { animation-delay: .2s; background: #2f8cff; }
+.connecting i:nth-child(3) { animation-delay: .4s; background: #21b35a; }
+@keyframes blink { 50% { transform: scale(.4); opacity: .4; } }
+
+/* figuurtje kiezen */
+.pick { overflow-y: auto !important; }
+.pick .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vw; padding: 4vw; }
+.char {
+  aspect-ratio: 1 / 1.15; border-radius: 6vw; background: #fff; padding: 2vw;
+  box-shadow: 0 1.2vw 0 var(--cc), 0 0 0 1.2vw var(--cc) inset;
+  transition: transform .15s;
+}
+.char:active { transform: scale(.92); }
+.char.taken { opacity: .2; filter: grayscale(1); pointer-events: none; }
+.char.chosen { animation: chosen .5s; }
+@keyframes chosen { 50% { transform: scale(1.25) rotate(-6deg); } }
+.char .avatar { width: 100%; height: 100%; }
+
+/* jezelf bovenaan */
+.me { width: 34vw; margin: 3vh auto 2vh; background: #fff; border-radius: 50%; padding: 2vw; box-shadow: 0 0 0 2vw var(--pc); }
+.me.small { width: 22vw; margin-top: 2vh; }
+.me .avatar { width: 100%; }
+.swap { position: absolute; top: calc(env(safe-area-inset-top) + 3vw); right: 3vw; width: 14vw; opacity: .8; }
+
+/* spel kiezen */
+.lobby .games { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 2vh 5vw 5vh; }
+.lobby .games .g:last-child { grid-column: 1 / -1; width: 50%; justify-self: center; }
+.lobby { overflow-y: auto !important; }
+.g { position: relative; border-radius: 5vw; transition: transform .15s; }
+.g .game-icon { width: 100%; filter: drop-shadow(0 1vw 0 rgba(0,0,0,.18)); }
+.g:active { transform: scale(.93); }
+.g.on { transform: scale(1.05); }
+.g.on .game-icon { filter: drop-shadow(0 0 2vw #fff) drop-shadow(0 0 1vw var(--pc)); }
+.g.sleeping .game-icon { filter: grayscale(.9); opacity: .45; }
+.g .z { position: absolute; top: 2%; right: 2%; width: 35%; }
+.g .ok { position: absolute; top: -3vw; right: -3vw; width: 16vw; animation: popin .4s cubic-bezier(.3,1.8,.5,1); }
+.g.nope { animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-3vw); } 75% { transform: translateX(3vw); } }
+@keyframes popin { from { transform: scale(0); } }
+
+/* kijken naar de tv */
+.look { width: 46vw; margin: 6vh auto 0; animation: float 2.4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-2vh); } }
+
+/* grote knop */
+.button { display: flex; flex-direction: column; align-items: center; background: radial-gradient(circle at 50% 60%, #fff, transparent 70%); }
+.big {
+  margin-top: 3vh; width: 78vw; height: 78vw; border-radius: 50%;
+  background: var(--pc); padding: 12vw;
+  box-shadow: 0 3vw 0 rgba(0,0,0,.25), 0 0 0 4vw #fff, 0 0 0 6vw var(--pc);
+  animation: breathe 1.1s ease-in-out infinite;
+}
+.big svg { width: 100%; height: 100%; }
+.big.hit { animation: hit .25s; }
+@keyframes breathe { 50% { transform: scale(1.05); } }
+@keyframes hit { 0% { transform: scale(.85) rotate(-10deg); } 100% { transform: scale(1); } }
+.left { display: flex; gap: 3vw; margin-top: 6vh; }
+.left i { width: 7vw; height: 7vw; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 1.2vw #fff; }
+
+/* wachten */
+.wait .turn { position: relative; width: 50vw; margin: 4vh auto 0; background: #fff; border-radius: 50%; padding: 4vw; box-shadow: 0 0 0 2vw rgba(255,255,255,.6); }
+.wait .turn .avatar { width: 100%; animation: float 1.6s ease-in-out infinite; }
+.wait .dots { position: absolute; bottom: -10vw; left: 50%; transform: translateX(-50%); width: 30vw; padding: 2vw 3vw; background: #ff7a1a; border-radius: 10vw; }
+.wait .look { width: 30vw; margin-top: 12vh; }
+
+/* resultaat */
+.result { display: flex; flex-direction: column; align-items: center; }
+.result .me { width: 50vw; margin-top: 8vh; animation: float 1s ease-in-out infinite; }
+.result .score { margin-top: 5vh; }
+.result .stars { display: flex; gap: 2vw; }
+.result .star { width: 15vw; }
+.result .look { width: 26vw; margin-top: 5vh; }
