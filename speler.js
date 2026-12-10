@@ -32,7 +32,7 @@ function onTap(el, fn) {
 }
 
 function render(v) {
-  if (v.screen === 'button' && (!view || view.screen !== 'button')) { buzz([120, 60, 120]); sfx.ding(); }
+  if ((v.screen === 'button' || v.screen === 'choice') && (!view || view.screen !== v.screen)) { buzz([120, 60, 120]); sfx.ding(); }
   view = v;
   document.body.style.setProperty('--pc', v.char ? CHAR[v.char].color : '#ff7a1a');
   // Niet opnieuw tekenen als er niets wezenlijks veranderde (knoppen blijven dan "warm").
@@ -88,6 +88,12 @@ const SCREENS = {
       big.classList.remove('hit'); void big.offsetWidth; big.classList.add('hit');
       send({ t: 'input', a: 'tap' });
     });
+  },
+  // twee plaatjes, kies er één (sprookje)
+  choice(v) {
+    app.className = 'choice' + (v.vote != null ? ' voted' : '');
+    app.innerHTML = `${me(v, 'small')}<div class="opts">${v.opts.map((o, i) => `<button class="opt ${v.vote === i ? 'on' : ''}" data-i="${i}">${ICONS[o] || ''}</button>`).join('')}</div>`;
+    for (const b of app.querySelectorAll('.opt')) onTap(b, () => { buzz(40); sfx.vote(); send({ t: 'input', a: 'pick', v: +b.dataset.i }); });
   },
   wait(v) {
     app.className = 'wait';

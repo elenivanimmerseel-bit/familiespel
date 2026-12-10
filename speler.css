@@ -41,7 +41,7 @@ body[data-net="connecting"] .connecting, body[data-net="lost"] .connecting { dis
 
 /* spel kiezen */
 .lobby .games { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 2vh 5vw 5vh; }
-.lobby .games .g:last-child { grid-column: 1 / -1; width: 50%; justify-self: center; }
+.lobby .games .g:last-child:nth-child(odd) { grid-column: 1 / -1; width: 50%; justify-self: center; }
 .lobby { overflow-y: auto !important; }
 .g { position: relative; border-radius: 5vw; transition: transform .15s; }
 .g .game-icon { width: 100%; filter: drop-shadow(0 1vw 0 rgba(0,0,0,.18)); }
@@ -71,7 +71,7 @@ body[data-net="connecting"] .connecting, body[data-net="lost"] .connecting { dis
 .big.hit { animation: hit .25s; }
 @keyframes breathe { 50% { transform: scale(1.05); } }
 @keyframes hit { 0% { transform: scale(.85) rotate(-10deg); } 100% { transform: scale(1); } }
-.left { display: flex; gap: 3vw; margin-top: 6vh; }
+.left { display: flex; flex-wrap: wrap; justify-content: center; max-width: 86vw; gap: 3vw; margin-top: 6vh; }
 .left i { width: 7vw; height: 7vw; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 1.2vw #fff; }
 
 /* wachten */
@@ -87,3 +87,13 @@ body[data-net="connecting"] .connecting, body[data-net="lost"] .connecting { dis
 .result .stars { display: flex; gap: 2vw; }
 .result .star { width: 15vw; }
 .result .look { width: 26vw; margin-top: 5vh; }
+
+/* kiezen in het sprookje: twee grote plaatjes */
+.choice { display: flex; flex-direction: column; align-items: center; }
+.choice .opts { display: flex; flex-direction: column; gap: 4vh; margin-top: 1vh; }
+.choice .opt { width: 58vw; height: 58vw; max-height: 34vh; max-width: 34vh; border-radius: 50%; background: #fff; padding: 2vw;
+  box-shadow: 0 2vw 0 rgba(0,0,0,.2), 0 0 0 2vw #fff; transition: transform .15s, opacity .2s; }
+.choice .opt svg { width: 100%; height: 100%; }
+.choice .opt:active { transform: scale(.92); }
+.choice .opt.on { box-shadow: 0 0 0 2.5vw var(--pc), 0 0 6vw var(--pc); transform: scale(1.06); }
+.choice.voted .opt:not(.on) { opacity: .35; }

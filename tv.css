@@ -35,7 +35,7 @@ svg { display: block; }
 
 .board {
   display: flex; flex-direction: column; gap: 1vh; overflow: hidden;
-  --cols: 7vw repeat(5, 1fr) 9vw;
+  --cols: 7vw repeat(6, 1fr) 9vw;
 }
 .row {
   display: grid; grid-template-columns: var(--cols); gap: 1vw; align-items: center;
