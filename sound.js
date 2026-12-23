@@ -66,7 +66,7 @@ const trapje = (noten, stap, d) => noten.split(' ').map((n, i) => [n, i * stap, 
 // Meezingen: elke tik is de volgende noot van het liedje.
 let zing = { lied: '', i: 0, vrij: 0, laatst: 0 };
 // Welk liedje hoort bij welk spel (voor het welkomstwijsje).
-const LIED_VAN = { pinata: 'fiesta', fiets: 'race', ski: 'alpen', eend: 'tuin', sprookje: 'maan', zee: 'zee' };
+const LIED_VAN = { pinata: 'fiesta', fiets: 'race', ski: 'alpen', eend: 'tuin', sprookje: 'kasteel', zee: 'zee' };
 
 export const sfx = {
   tap() { tone(660, 0.08, { type: 'triangle', vol: 0.2 }); },

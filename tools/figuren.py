@@ -12,7 +12,7 @@ C = {
  'papa': dict(kind='man', hair='#2a1c15', style='sideswept', color='#21b35a', skin='#f6c69c', beard=1.0),
  'oma': dict(kind='woman', hair='#4a2817', style='bob', color='#9b4dde', skin='#ffd6bc', eyeliner=True),
  'opa': dict(kind='man', hair='#b4b4b6', style='short', color='#13b5a8', skin='#f5c6a2', beard=.5),
- 'moeke': dict(kind='woman', hair='#f5d48c', style='tucked', color='#e8323c', skin='#ffd3b8'),
+ 'moeke': dict(kind='woman', kort=True, lijntjes=True, hair='#f1dca6', style='tucked', color='#e8323c', skin='#ffd3b8'),
  'vake': dict(kind='man', hair='#a2a2a4', style='tightcurls', color='#f2a20c', skin='#f4c29a', beard=.5, chubby=True),
  'bompa': dict(kind='man', old=True, hair='#dcdcde', style='short', color='#8a5a3c', skin='#f3c098', earring=True),
  'witse': dict(kind='man', hair='#d9a95c', style='buzz', color='#1e4fd6', skin='#ffcfa8', beard=.45, chubby=True, stache='#7a4a24'),
@@ -203,11 +203,17 @@ def build(cid, mood):
                     tube([b0, b0+Vector((s*dx*.5, -.03, dz*.45)), b0+Vector((s*dx, -.02, dz))], .06*lash+.025, M_dark, [1, .8, .15])
         # wenkbrauwen
         up = .06 if mood == 'joy' else 0
-        brow = mat('brow', tuple(x*f for x,f in zip(hairc[:3],(.45,.36,.30)))+(1,), .6) if not c.get('old') else mat('brow', lin('#c9c9cc'), .6)
+        brow = mat('brow', tuple(x*f for x,f in zip(hairc[:3],(.45,.36,.30)))+(1,), .6) if not c.get('old') and not c.get('lijntjes') else mat('brow', lin('#c9c9cc' if c.get('old') else '#c2ab84'), .6)
         bz = ez+(er*1.24/R)+.10+up
         pts = [on(s*(ex-.17+.38*t), bz+.055*math.sin(math.pi*min(1, t*1.05))-.03*t, .05)[0] for t in (0, .25, .5, .75, 1)]
         tube(pts, (.10 if woman or kid else .15), brow, [.7, 1.1, 1.1, .9, .3])
 
+    # lachrimpeltjes bij de ogen en naast de mond
+    if c.get('lijntjes'):
+        M_lijn = mat('lijn', lin(c['skin'], .80), .6, sss=.2)
+        for s in (-1, 1):
+            for v0, v1 in ((-.01, .03), (-.08, -.10)): tube([on(s*(ex+.215), ez+v0, .015)[0], on(s*(ex+.26), ez+(v0+v1)/2, .02)[0], on(s*(ex+.31), ez+v1, .015)[0]], .030, M_lijn, [.5, 1, .3])
+            tube([on(s*.33, -.31, .015)[0], on(s*.355, -.36, .02)[0], on(s*.35, -.42, .015)[0]], .034, M_lijn, [.4, 1, .3])
     # mond
     def patch(outline, m, off, grid=14):
         # outline(x in -1..1) -> (onder, boven); op het gezicht geprojecteerd
@@ -309,7 +315,7 @@ def build(cid, mood):
                 if abs(az) < 52: lock(crown, HL(az, 6*lay_+rr(-2, 2)), .34, .05, .26, .20, swirl=.12)
                 else: lock(crown, dirv(az, -2), .37, .05, .34+.08*lay_, .16, drop=dz+rr(-.08, .08)+.12*lay_, flare=-.02, tip=.35)
     elif st in ('midpart', 'tucked'):
-        cap(); dz = H.z-(1.62 if st == 'midpart' else .95)*R; px = .0 if st == 'midpart' else .16
+        cap(); dz = H.z-(1.62 if st == 'midpart' else .58 if c.get('kort') else .95)*R; px = .0 if st == 'midpart' else .16
         for s in (-1, 1):
             for lay_ in range(2):
                 for i in range(22):
@@ -319,18 +325,24 @@ def build(cid, mood):
                         az = s*(60+112*t); lock(d0, dirv(az, -6), .35, .06, .30+.10*lay_, .20, drop=dz+rr(-.15, .1)+.1*lay_, flare=.05, tip=.3)
                     else:
                         az = s*(101+72*t); lock(d0, dirv(az, -4), .34, .06, .16+.08*lay_, .20, drop=dz+rr(-.1, .1), flare=.10, tip=.3)
+        if c.get('kort'):  # kort kapsel met een zachte, opzij gekamde froufrou en wat volume bovenaan
+            for lay_ in range(2):
+                for i in range(15):
+                    t = i/14; lock(dirv(26, 66+10*lay_), HL(-64+78*t, -13+9*lay_+rr(-2, 2)), .33, .12, .20, .26+.08*lay_, swirl=-.10)
+                for i in range(7): t = i/6; lock(dirv(26, 66+10*lay_), HL(28+40*t, -8+8*lay_+rr(-2, 2)), .31, .12, .18, .20+.08*lay_)
     elif st == 'bunpart':
         cap(); top_ = dirv(180, 78)
         for lay_ in range(2):
             for i in range(84):
                 az = -180+360*i/84+rr(-1, 1); s = 1 if az > 0 else -1
                 lock(HL(az, -1+5*lay_), top_, .21, .04, .25, .13+.05*lay_, tip=.7)
-        b = Sd(top_, .72)
-        ball(b, 1.12, M_hair[1])
-        for k in range(16):
-            a = k*math.pi/8; ax = Vector((math.cos(a), math.sin(a), .35)).normalized(); u = ax.cross(Vector((0, 0, 1))).normalized(); w = ax.cross(u)
-            tube([b+(u*math.cos(q)+w*math.sin(q))*1.10+ax*.22*math.sin(q*2) for q in [2*math.pi*j/10 for j in range(10)]], .24, random.choice(M_hair), cyclic=True)
-        tube([Sd(top_, .22)+Vector((.72*math.cos(q), .72*math.sin(q), .05)) for q in [2*math.pi*j/12 for j in range(12)]], .14, mat('elastiek', lin(c['color']), .6), cyclic=True)
+        if not c.get('zonderknot'):
+            b = Sd(top_, .72)
+            ball(b, 1.12, M_hair[1])
+            for k in range(16):
+                a = k*math.pi/8; ax = Vector((math.cos(a), math.sin(a), .35)).normalized(); u = ax.cross(Vector((0, 0, 1))).normalized(); w = ax.cross(u)
+                tube([b+(u*math.cos(q)+w*math.sin(q))*1.10+ax*.22*math.sin(q*2) for q in [2*math.pi*j/10 for j in range(10)]], .24, random.choice(M_hair), cyclic=True)
+            tube([Sd(top_, .22)+Vector((.72*math.cos(q), .72*math.sin(q), .05)) for q in [2*math.pi*j/12 for j in range(12)]], .14, mat('elastiek', lin(c['color']), .6), cyclic=True)
     elif st == 'pigtails':
         cap()
         for s in (-1, 1):

@@ -279,6 +279,17 @@ const BEGELEIDING = {
     ['bas', 0, [a.bas], 2.4, 0.55], ['nevel', 0, a.tonen, 2.9, 0.55],
     ...[0, 1, 2].map((t) => ['snaar', t, [a.tonen[t % 3]], 1.2, 0.35, -0.3]),
   ],
+  // op kousenvoeten door het kasteel
+  sluip: (a, b) => [
+    ['bas', 0, [a.bas], 0.7, 0.7], ['bas', 1.5, [a.kwint], 0.35, 0.4], ['bas', 2, [b.bas], 0.7, 0.55],
+    ['snaar', 1, [a.tonen[1]], 0.3, 0.35, -0.3], ['snaar', 3, [b.tonen[2]], 0.3, 0.3, 0.3], ['snaar', 3.5, [b.tonen[1]], 0.3, 0.25, -0.3],
+    ['nevel', 0, a.tonen, 3.8, 0.55],
+  ],
+  jacht: (a, b) => [
+    ...[0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].map((t, i) => ['bas', t, [(i < 4 ? a : b)[i % 4 === 2 ? 'kwint' : 'bas']], 0.3, i % 2 ? 0.5 : 0.8]),
+    ['snaar', 0.5, a.tonen, 0.2, 0.4, -0.3], ['snaar', 1.5, a.tonen, 0.2, 0.35, 0.3], ['snaar', 2.5, b.tonen, 0.2, 0.4, -0.3], ['snaar', 3.5, b.tonen, 0.2, 0.35, 0.3],
+    ['nevel', 0, a.tonen, 3.8, 0.5],
+  ],
 };
 // Slagwerk per maat: [instrument, tellen, sterkte]
 const SLAGWERK = {
@@ -288,6 +299,8 @@ const SLAGWERK = {
   wals: [['trom', [0], 0.45], ['borstel', [1, 2], 0.5], ['koebel', [2], 0.3]],
   tuin: [['hout', [0, 1, 2, 3], 0.4], ['borstel', [1, 3], 0.55], ['trom', [0, 2], 0.35]],
   zee: [['trom', [0, 1.5], 0.55], ['borstel', [1, 2.5], 0.45], ['schud', [0.5, 1, 2, 2.5], 0.5]],
+  sluip: [['hout', [0, 1, 2, 3], 0.25]], // de grote klok tikt
+  jacht: [['trom', [0, 0.5, 2, 2.5], 0.6], ['hout', [1, 1.5, 3, 3.5], 0.4], ['schud', [0.5, 1.5, 2.5, 3.5], 0.5]],
   maan: [],
 };
 
@@ -421,6 +434,42 @@ export const LIEDJES = {
       { deel: 'A', mel: [['speeldoos', 0.95, 0.15]] },
       { deel: 'B', mel: [['fluit', 0.6, 0.1], ['speeldoos', 0.5, 0.2]] },
       { deel: 'A', mel: [['speeldoos', 0.9, 0.15]], tegen: ['kalimba', 0.35, -0.2] },
+    ],
+  },
+  // Tante Neni, het speurspel: zoeken in het donkere kasteel (stil, er wordt over gepraat)
+  kasteel: {
+    bpm: 80, tellen: 4, stijl: 'sluip', luid: 0.8,
+    delen: {
+      klok: { akk: 'Am Am', mel: 'a4:4 | a4:4' }, // verre klokslag
+      A: { akk: 'Am Am Dm Am F Dm E7 Am',
+        mel: '-:1 a4:.5 c5:.5 e5:1 -:1 | e5:.5 d#5:.5 e5:1 c5:1 -:1 | -:1 d5:.5 f5:.5 a5:1 -:1 | g#5:.5 a5:.5 e5:2 -:1 | -:1 a5:.5 g5:.5 f5:1 c5:1 | d5:1.5 e5:.5 f5:2 | e5:1 d5:.5 b4:.5 g#4:2 | a4:3 -:1' },
+      B: { akk: 'F C Bb E7 Dm Am E7 E7',
+        mel: 'c6:2 a5:1 f5:1 | g5:2 e5:2 | f5:1.5 d5:.5 bb4:2 | b4:1 d5:1 g#5:2 | a5:1.5 f5:.5 d5:2 | c5:1 e5:1 a5:2 | g#5:1 b5:1 e5:2 | -:4' },
+      stil: { akk: 'Am F Dm E7' },
+    },
+    vorm: [
+      { deel: 'klok', mel: [['klokje', 0.8, 0.2, -1]], slag: true },
+      { deel: 'A', mel: [['klarinet', 0.9, 0.1, -1]], slag: true },
+      { deel: 'stil', slag: true },
+      { deel: 'B', mel: [['fluit', 0.55, 0.15]], slag: true },
+      { deel: 'A', mel: [['speeldoos', 0.7, 0.2]], slag: true },
+    ],
+  },
+  // Zelfde wijsje, maar nu staat de dader in de gang
+  dader: {
+    bpm: 126, tellen: 4, stijl: 'jacht', luid: 0.9,
+    delen: {
+      intro: { akk: 'Am Am' },
+      A: { akk: 'Am Am Dm Am F Dm E7 Am',
+        mel: '-:1 a4:.5 c5:.5 e5:1 -:1 | e5:.5 d#5:.5 e5:1 c5:1 -:1 | -:1 d5:.5 f5:.5 a5:1 -:1 | g#5:.5 a5:.5 e5:2 -:1 | -:1 a5:.5 g5:.5 f5:1 c5:1 | d5:1.5 e5:.5 f5:2 | e5:1 d5:.5 b4:.5 g#4:2 | a4:3 -:1' },
+      B: { akk: 'F C Bb E7 Dm Am E7 E7',
+        mel: 'c6:2 a5:1 f5:1 | g5:2 e5:2 | f5:1.5 d5:.5 bb4:2 | b4:1 d5:1 g#5:2 | a5:1.5 f5:.5 d5:2 | c5:1 e5:1 a5:2 | g#5:1 b5:1 e5:2 | -:4' },
+    },
+    vorm: [
+      { deel: 'intro', slag: true },
+      { deel: 'A', mel: [['hoorn', 0.7, 0.1, -1], ['marimba', 0.6, 0.2]], slag: true },
+      { deel: 'B', mel: [['fluit', 0.6, 0.15], ['marimba', 0.6, -0.15]], slag: true },
+      { deel: 'A', mel: [['hoorn', 0.75, 0.1, -1], ['fluit', 0.5, 0.2]], tegen: ['marimba', 0.4, -0.2], slag: true },
     ],
   },
 };

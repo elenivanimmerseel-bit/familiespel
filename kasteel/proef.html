@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+<title>Middernacht in het kasteel, proef</title>
+<meta name="claude:search" content="Speelbare proef van een speurspel in een kasteel, in de stijl van Cluedo. Bovenaan staat het tv-scherm met een donkere bibliotheek, eronder de gsm die als zaklamp werkt. Je zoekt aanwijzingen, doet dingen open en streept verdachten weg.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="kasteel.css">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #06071a; color: #fff; font: 17px/1.45 system-ui, sans-serif; overflow: hidden; }
+main { position: fixed; inset: 0; display: flex; flex-direction: column; }
+#tv { position: relative; flex: none; width: 100%; aspect-ratio: 16 / 9; }
+#gsm { position: relative; flex: 1; min-height: 0; }
+#app { position: absolute; inset: 0; }
+#app.kijk::after { content: ''; position: absolute; inset: 0; background: radial-gradient(#23285a, #0b0d24 70%); }
+@media (min-aspect-ratio: 1/1) {
+  main { flex-direction: row; align-items: center; gap: 2vw; padding: 2vw; }
+  #tv { flex: 1; width: auto; max-height: 96vh; }
+  #gsm { flex: 0 0 min(28vw, 46vh); height: min(56vw, 92vh); border: 10px solid #000; outline: 2px solid #555b8a; border-radius: 34px; overflow: hidden; }
+}
+#start { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; background: #06071ae6; }
+#start[hidden] { display: none; }
+#start h1 { margin: 0; font-size: clamp(30px, 7vw, 52px); line-height: 1.05; }
+#start p { margin: 0; max-width: 34em; }
+#start button { min-height: 60px; padding: 0 34px; border: 0; border-radius: 30px; background: #ff7a1a; color: #1c0d00; font: 700 21px system-ui, sans-serif; cursor: pointer; }
+#start button:focus-visible { outline: 4px solid #fff; }
+</style>
+</head>
+<body>
+<main><section id="tv" aria-label="De tv"></section><section id="gsm" aria-label="De gsm"><div id="app"></div></section></main>
+<div id="start"><h1 id="kop">Middernacht in het kasteel</h1>
+<p id="uitleg">Het grote beeld is de tv. Het andere vak is de gsm van één kind. Sleep daar met je vinger of muis om met de zaklamp te schijnen, en blijf even hangen op iets dat oplicht. Op een laptop zie je het tv-beeld groot. De stem is voorlopig een computerstem.</p>
+<button id="ga">Begin</button></div>
+<script type="module">
+import { createGame, nieuweZaak } from './tv.js';
+import { SPEUR } from './gsm.js';
+import { sfx, unlockAudio, startMusic, stopMusic } from '../sound.js';
+
+const app = document.getElementById('app'), start = document.getElementById('start');
+const ik = 'neni';
+const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+let spel = null, sleutel = '';
+const tools = { buzz, send: (m) => spel && spel.input(ik, m) };
+function ververs() {
+  if (!spel) return;
+  const v = spel.view(ik), k = JSON.stringify(v, (n, w) => (v.screen === 'k_lamp' && (n === 'x' || n === 'y') ? 0 : w));
+  if (k === sleutel) return;
+  sleutel = k;
+  if (SPEUR[v.screen]) SPEUR[v.screen](app, v, tools);
+  else { app.className = 'kijk'; app.innerHTML = ''; }
+}
+let vorige = null;
+document.getElementById('ga').onclick = () => {
+  unlockAudio();
+  start.hidden = true;
+  sleutel = '';
+  if (spel) spel.stop();
+  let zaak = nieuweZaak();
+  while (zaak.dader === vorige) zaak = nieuweZaak();
+  vorige = zaak.dader;
+  spel = createGame({
+    stage: document.getElementById('tv'), sfx, players: [ik], zaak,
+    refresh: () => queueMicrotask(ververs), startMusic, stopMusic,
+    finish() {
+      document.getElementById('kop').textContent = 'De zaak is opgelost';
+      document.getElementById('uitleg').textContent = 'Speel nog eens: de dader en de aanwijzingen zijn dan anders.';
+      document.getElementById('ga').textContent = 'Nog een keer';
+      start.hidden = false;
+    },
+  });
+  window._spel = spel;
+  ververs();
+};
+</script>
+</body>
+</html>

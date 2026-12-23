@@ -6,6 +6,7 @@ import { wiens } from './games.js';
 import { stuurScherm } from './stuur.js';
 import { uitlegSVG, kanVoorlezen, leesVoor, stopVoorlezen } from './uitleg.js';
 import { slingScreen } from './katapult.js';
+import { SPEUR } from './kasteel/gsm.js';
 import { veegScherm, springScherm, visScherm, doeScherm } from './gebaren.js';
 
 const $ = (s) => document.querySelector(s);
@@ -19,7 +20,7 @@ let pid = store.get('feestspel-pid');
 if (!pid) { pid = randomId(); store.set('feestspel-pid', pid); }
 
 // schermen waarop de speler iets moet doen: die melden zich met een trilling en een belletje
-const AAN_DE_BEURT = ['button', 'choice', 'sling', 'veeg', 'spring', 'vis', 'doe'];
+const AAN_DE_BEURT = ['button', 'choice', 'sling', 'veeg', 'spring', 'vis', 'doe', 'k_kaart', 'k_verdacht'];
 let view = null;
 let lastKey = '';
 
@@ -103,7 +104,7 @@ function render(v) {
   const key = JSON.stringify(v);
   if (key === lastKey) return;
   lastKey = key;
-  const fn = SCREENS[v.screen] || SCREENS.watch;
+  const fn = SCREENS[v.screen] || (SPEUR[v.screen] ? (w) => SPEUR[w.screen](app, w, { send, buzz }) : SCREENS.watch);
   fn(v);
 }
 

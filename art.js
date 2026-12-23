@@ -1,6 +1,6 @@
 // Alle figuurtjes en plaatjes. Geen foto's, geen tekst.
 // De familie, de spelplaatjes en de prijzen zijn 3D-beelden in de map fig/, gemaakt met
-// tools/figuren.py en tools/plaatjes.py. Uiterlijk aanpassen doe je daar.
+// tools/figuren.py (gezicht en haar), tools/familie.py (trui, hoed en andere spullen) en tools/plaatjes.py.
 // Laadt een figuurtje niet, dan verschijnt de getekende versie (vectorG) in de plaats.
 
 const FIG = new URL('./fig/', import.meta.url).href;
@@ -15,7 +15,7 @@ export const CHARACTERS = [
   { id: 'papa', kind: 'man', hair: '#211814', style: 'sideswept', color: '#21b35a', skin: '#f9cfa8', shortbeard: true, beardDark: true },
   { id: 'oma', kind: 'woman', hair: '#4a2a18', style: 'bob', color: '#9b4dde', skin: '#ffdcc4', eyeliner: true },
   { id: 'opa', kind: 'man', hair: '#b9b9b9', style: 'short', color: '#13b5a8', skin: '#f7cfae', shortbeard: true },
-  { id: 'moeke', kind: 'woman', hair: '#efd27c', style: 'tucked', color: '#e8323c', skin: '#ffd9c0' },
+  { id: 'moeke', kind: 'woman', hair: '#f1dca6', style: 'tucked', color: '#e8323c', skin: '#ffd9c0' },
   { id: 'vake', kind: 'man', hair: '#a8a8a8', style: 'tightcurls', color: '#f2a20c', skin: '#f6cba6', shortbeard: true, chubby: true },
   { id: 'bompa', kind: 'oldman', hair: '#d9d9d9', style: 'short', color: '#8a5a3c', skin: '#f5c9a3', earring: true },
   { id: 'witse', kind: 'man', hair: '#dcb45a', style: 'buzz', color: '#1e4fd6', skin: '#ffd6b3', shortbeard: true, chubby: true, stache: '#7a4a24' },

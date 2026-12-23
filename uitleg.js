@@ -7,6 +7,7 @@
 //          'tik' | 'snel' (snel tikken) | 'kies' (één van twee plaatjes) |
 //          'veeg' (naar boven vegen) | 'sleep' (naar achter trekken en loslaten) |
 //          'hou' (inhouden en loslaten) | 'zak' (naar beneden slepen, dan rondjes draaien) |
+//          'zoek' (rondschuiven, zoals een zaklamp) |
 //          'kantel' (gsm als een stuur draaien)
 //   toon : wat er dan in het spel gebeurt (300 x 300, bewegingen staan in speler.css). De beelden komen uit beeld.js.
 // Gebaar en tekening duren allebei 2,6 seconden, het gebaar valt op 25%.
@@ -74,13 +75,13 @@ export const UITLEG = {
       ${speler(char, 14, 178, 0.95, 'joy')}`,
   },
   sprookje: {
-    zeg: 'Luister naar Tante Neni en kies een plaatje. En heeft er iemand hulp nodig? Wrijf dan heel snel over het scherm!',
-    doe: 'kies',
+    zeg: 'Je gsm is een zaklamp. Schijn in het kasteel, doe alles open wat je vindt, en ontdek wie de dief is!',
+    doe: 'zoek',
     toon: (char) => `
-      ${uitlegVeld('sprookje')}
-      <g transform="translate(225 62)"><g class="u-maan">${los('maan-wakker', 0.42)}</g></g>
-      ${speler('neni', 4, 122, 0.95)}${speler(char, 88, 160, 0.78, 'joy')}
-      <g transform="translate(64 104)"><path d="M-34 -34 h68 a14 14 0 0 1 14 14 v20 a14 14 0 0 1 -14 14 h-44 l-14 16 v-16 h-10 a14 14 0 0 1 -14 -14 v-20 a14 14 0 0 1 14 -14 Z" fill="#fff"/>${[-20, 0, 20].map((x, i) => `<circle class="u-praat" style="animation-delay:${i * 0.15}s" cx="${x}" cy="-10" r="6" fill="#00b8d9"/>`).join('')}</g>`,
+      <image href="${new URL('fig/kasteel-bib.webp', import.meta.url).href}" x="-140" width="534" height="300"/>
+      <defs><mask id="u-licht"><rect width="300" height="300" fill="#fff"/><g class="u-lamp"><circle cx="110" cy="110" r="66"/></g></mask></defs>
+      <rect width="300" height="300" fill="#06071a" opacity=".85" mask="url(#u-licht)"/>
+      ${speler(char, 8, 176, 0.9, 'joy')}`,
   },
   zee: {
     zeg: 'Sleep je haakje naar beneden. Heb je beet? Draai dan rondjes om het visje te vangen!',
@@ -108,6 +109,7 @@ const GEBAAR = {
   veeg: () => `${TOESTEL}<path class="u-spoor" d="M0 34 V-40 M-16 -24 L0 -42 L16 -24" fill="none" stroke="var(--pc)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="u-hand">${HAND}</g>`,
   hou: () => `${TOESTEL}${knop()}<circle class="u-vol" r="31" fill="none" stroke="#ffc400" stroke-width="7" pathLength="100" stroke-dasharray="100" transform="rotate(-90)"/><g class="u-hand">${HAND}</g>`,
   zak: () => `${TOESTEL}<circle class="u-baan" cy="14" r="26" fill="none" stroke="var(--pc)" stroke-width="7" stroke-dasharray="10 7"/><g class="u-hand">${HAND}</g>`,
+  zoek: () => `${TOESTEL}<g class="u-lamp"><circle r="30" fill="#ffe48a" opacity=".75"/><g transform="translate(0 6)">${HAND}</g></g>`,
   sleep: () => `${TOESTEL}<circle cy="-24" r="20" fill="none" stroke="var(--pc)" stroke-width="4" stroke-dasharray="8 6"/><g class="u-bal"><circle cy="-24" r="17" fill="var(--pc)" stroke="#fff" stroke-width="4"/></g><g class="u-hand">${HAND}</g>`,
   kantel: () => `<g class="u-kantel"><g transform="rotate(-90)">${TOESTEL}</g><circle r="24" fill="none" stroke="var(--pc)" stroke-width="8"/><path d="M-24 0 H24 M0 0 V24" stroke="var(--pc)" stroke-width="7"/><g transform="translate(-74 8)">${los('uit-duim', 0.9)}</g><g transform="translate(74 8)">${los('uit-duim', 0.9)}</g></g>`,
 };

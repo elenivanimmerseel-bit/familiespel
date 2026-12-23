@@ -4,7 +4,7 @@ export const GAMES = [
   { id: 'fiets', family: ['mama', 'papa'], ready: true, load: () => import('./fiets.js') },
   { id: 'ski', family: ['moeke', 'vake'], ready: true, load: () => import('./ski.js') },
   { id: 'eend', family: ['witse'], ready: true, load: () => import('./eend.js') },
-  { id: 'sprookje', family: ['neni'], ready: true, load: () => import('./sprookje.js') },
+  { id: 'sprookje', family: ['neni'], ready: true, load: () => import('./kasteel/tv.js') },
   { id: 'zee', family: ['bompa'], ready: true, load: () => import('./zee.js') },
 ];
 // Zo heten ze voor de kinderen. Wie hier niet staat, heet zoals zijn id, met een hoofdletter.

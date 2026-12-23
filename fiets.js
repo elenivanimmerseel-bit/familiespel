@@ -30,7 +30,7 @@ const CSS = `
 .r3 { position: absolute; inset: 0; overflow: hidden; background: #8fd0fa; }
 .r3 canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .r3 .vak { position: absolute; overflow: hidden; }
-.r3 .vak .plek { position: absolute; left: 3em; bottom: 2em; font-weight: 900; font-size: 1em; color: #fff; }
+.r3 .vak .plek { position: absolute; display: block; transform: none; transition: none; left: 3em; bottom: 2em; font-weight: 900; font-size: 1em; color: #fff; }
 .r3 .plek b { font-size: 15em; line-height: .85; display: block; -webkit-text-stroke: .035em #3a2a10; paint-order: stroke fill; color: #ffe14d; text-shadow: 0 .05em 0 rgba(0,0,0,.35); }
 .r3 .plek.een b { color: #ffd23f; } .r3 .plek.pop b { animation: r3pop .45s; }
 .r3 .ik { position: absolute; left: 2.5em; top: 2.5em; width: 13em; height: 13em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .9em var(--pc); padding: .8em; }
@@ -166,6 +166,7 @@ function race(ctx, renderer) {
   /* ------------------------------------------------ kwaliteit past zich aan */
   let kwal = n <= 2 ? 0 : n <= 4 ? 1 : 2, W = 0, H = 0;
   function kwaliteit() {
+    for (const r of rijders) r.fig.sober(kwal >= 3);
     const maxPix = [2.4e6, 1.9e6, 1.5e6, 1.0e6, 0.6e6][kwal];
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Math.sqrt(maxPix / Math.max(1, W * H)), 2));
     zon.castShadow = kwal < 3;
@@ -477,18 +478,24 @@ function race(ctx, renderer) {
     cam.lookAt(kijk);
     cam.fov = breed < 1.2 ? clamp(r.fov * (1 + (1.2 - breed) * 0.35), 40, 88) : r.fov;
   }
+  // rond punt p, maar altijd boven de straat, zodat de camera niet in een huis belandt
+  function camRond(p, y, a, ver) {
+    const langs = Math.cos(a) * ver, opzij = clamp(Math.sin(a) * ver, -7.5, 7.5);
+    if (fase === 'wacht') y = lerp(y, Math.min(y, p.y + 3.2), smooth(1, 7, langs)); // onder de startboog door kijken
+    cam.position.set(p.x + Math.sin(p.h) * langs + Math.cos(p.h) * opzij, y, p.z + Math.cos(p.h) * langs - Math.sin(p.h) * opzij);
+  }
   function camVrij(breed) {
     if (fase === 'wacht') { // rondje om de start
       const u = smooth(0, WACHT_MIN + 3, t), a = lerp(-2.6, 0.5, u) + Math.sin(t * 0.25) * 0.12, p = baan.plek(baan.START - 2, 0), v = lerp(24, 11.5, u);
-      cam.position.set(p.x + Math.sin(p.h + a) * v, p.y + lerp(11, 2.8, u), p.z + Math.cos(p.h + a) * v);
+      camRond(p, p.y + lerp(11, 2.8, u), a, v);
       kijk.set(p.x, p.y + 0.9, p.z);
     } else if (fase === 'finale' || fase === 'klaar') {
       const p = baan.plek(baan.FINISH + 31), a = p.h + 0.25 + Math.sin(t * 0.35) * 0.35;
       cam.position.set(p.x + Math.sin(a) * 11.5, p.y + 3, p.z + Math.cos(a) * 11.5);
       kijk.set(p.x, p.y + 1.5, p.z);
     } else { // helikopter boven de koploper
-      const r = rijders.reduce((a, b) => (b.s > a.s && !b.af ? b : a)), p = baan.plek(r.s, 0), a = p.h + 2.5 + Math.sin(t * 0.2) * 0.5;
-      cam.position.set(p.x + Math.sin(a) * 15, r.y + 8, p.z + Math.cos(a) * 15);
+      const r = rijders.reduce((a, b) => (b.s > a.s && !b.af ? b : a)), p = baan.plek(r.s, 0), a = 2.5 + Math.sin(t * 0.2) * 0.5;
+      camRond(p, r.y + 8, a, 15);
       kijk.set(p.x, r.y + 1, p.z);
     }
     cam.position.y = Math.max(cam.position.y, wereld.landhoogte(cam.position.x, cam.position.z) + 1.2);

@@ -21,6 +21,13 @@
 - `js/games/pinata.js` : spel 1
 - `js/storage.js` : lege plek voor de latere top 3
 
+## Speurspel in het kasteel (het spel van Tante Neni)
+- `kasteel/kamers.js` : de zes kamers, met wat er open kan en waar. `kasteel/zaak.js` : wie de dief is, de aanwijzingen en wat waar ligt (elke keer anders)
+- `kasteel/tv.js` : spelverloop op de tv, `kasteel/gsm.js` : schermen op de gsm, `kasteel/delen.js` : verdachten en tekeningen, `kasteel/tekst.js` : de zinnen
+- `ka-<code>.mp3` : de opnames van Tante Neni bij `kasteel/tekst.js`, geknipt uit één lange opname met `tools/stem.py`. Ontbreekt er een, dan leest de browser voor
+- `kasteel/proef.html` : uitproberen met tv en één gsm op één scherm
+- `sprookje.js`, `sprookje-tekst.js` en de opnames `sp-*.m4a` zijn van het vorige verhaal. Ze worden niet meer gestart, maar blijven bewaard
+
 ## Testen op de laptop
 In deze map: `python3 -m http.server 8000` en open `http://localhost:8000/`.
 - Klik op de QR-code: er opent een extra "gsm" in een nieuw tabblad.
@@ -41,8 +48,8 @@ Nodig: Python 3.11 met `pip install bpy==4.5.18 pillow`. In de map `tools`:
 - `fiets-baan.js` : het parcours en wat er op de weg ligt. Bochten, schansen en sterren aanpassen kan hier.
 - `fiets-wereld.js` : het dorp in 3D (huizen, dijk, water, bomen)
 - `fiets-details.js` : kliffen, watervallen, poorten, stenen borden, mos, nevel en marktkraampjes
-- `fiets-vacht.js` : zachte vacht voor de schapen en konijnen
-- `fiets-figuur.js` : de familie in 3D op de fiets (kleuren en kapsels komen uit `art.js`)
+- `fiets-vacht.js` : zachte vacht voor de schapen, de konijnen en de wollige truien
+- `fiets-figuur.js` : de familie in 3D op de fiets, in dezelfde stijl als de beelden in `fig/` (kleuren komen uit `art.js`)
 - `fiets-kit.js` en `fiets-plaatjes.js` : bouwdoos en plaatjes
 - `stuur.js` en `stuur.css` : de gsm als stuur (kantelen, schudden, of slepen met de vinger)
 - `fiets-2d.js` : de vorige getekende versie, start vanzelf als het scherm geen 3D aankan
