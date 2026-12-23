@@ -1,0 +1,193 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  --pc: #ff7a1a;
+  font-family: ui-rounded, system-ui, sans-serif;
+  background: linear-gradient(180deg, #fff4d6, #ffd99a);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+svg { display: block; }
+#app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+
+/* verbinden */
+.connecting { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: none; place-items: center; grid-auto-flow: column; gap: 4vw; background: rgba(255, 233, 184, .85); z-index: 20; align-content: center; justify-content: center; }
+body[data-net="connecting"] .connecting, body[data-net="lost"] .connecting { display: grid; }
+.connecting i { width: 7vw; height: 7vw; border-radius: 50%; background: #ff7a1a; animation: blink 1.2s infinite; }
+.connecting i:nth-child(2) { animation-delay: .2s; background: #2f8cff; }
+.connecting i:nth-child(3) { animation-delay: .4s; background: #21b35a; }
+@keyframes blink { 50% { transform: scale(.4); opacity: .4; } }
+
+.help { display: none; position: fixed; left: 6vw; right: 6vw; bottom: 8vh; z-index: 21; padding: 5vw; border-radius: 5vw; background: #fff; color: #4a2a18; font-size: 18px; line-height: 1.4; text-align: center; }
+.help p { margin: 0 0 3vw; }
+.help button { padding: 3vw 6vw; border-radius: 4vw; background: #ff7a1a; color: #fff; font-weight: 700; }
+
+/* figuurtje kiezen */
+.pick { overflow-y: auto !important; }
+.pick .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vw; padding: 4vw; }
+.char {
+  aspect-ratio: 1 / 1.15; border-radius: 6vw; background: #fff; padding: 2vw;
+  box-shadow: 0 1.2vw 0 var(--cc), 0 0 0 1.2vw var(--cc) inset;
+  transition: transform .15s;
+}
+.char:active { transform: scale(.92); }
+.char.taken { opacity: .2; filter: grayscale(1); pointer-events: none; }
+.char.chosen { animation: chosen .5s; }
+@keyframes chosen { 50% { transform: scale(1.25) rotate(-6deg); } }
+.char .avatar { width: 100%; height: 100%; }
+
+/* jezelf bovenaan */
+.me { width: 34vw; margin: 3vh auto 2vh; background: #fff; border-radius: 50%; padding: 2vw; box-shadow: 0 0 0 2vw var(--pc); }
+.me.small { width: 22vw; margin-top: 2vh; }
+.me .avatar { width: 100%; }
+.swap { position: absolute; top: calc(env(safe-area-inset-top) + 3vw); right: 3vw; width: 14vw; opacity: .8; }
+
+/* spel kiezen */
+.lobby .games { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 2vh 5vw 5vh; }
+.lobby .games .g:last-child:nth-child(odd) { grid-column: 1 / -1; width: 50%; justify-self: center; }
+.lobby { overflow-y: auto !important; }
+.g { position: relative; border-radius: 5vw; transition: transform .15s; }
+.g .game-icon { width: 100%; filter: drop-shadow(0 1vw 0 rgba(0,0,0,.18)); }
+.g:active { transform: scale(.93); }
+.g.on { transform: scale(1.05); }
+.g.on .game-icon { filter: drop-shadow(0 0 2vw #fff) drop-shadow(0 0 1vw var(--pc)); }
+.g.sleeping .game-icon { filter: grayscale(.9); opacity: .45; }
+/* naambord: van wie is dit spel? */
+.bord {
+  display: inline-block; font-weight: 900; font-size: 4.2vw; line-height: 1.1; color: #fff; white-space: nowrap;
+  padding: 1vw 2.6vw 1.3vw; border-radius: 2.6vw; border: .8vw solid #f6f4ee;
+  background: linear-gradient(180deg, #ffb340, #f08a1c); text-shadow: 0 .4vw 0 #a9500f; box-shadow: 0 .8vw 0 #b9b6aa, 0 1.6vw 2vw rgba(0,0,0,.25);
+}
+.g .bord { position: relative; margin-top: -1.5vw; }
+.kaart .bord { font-size: min(6vw, 3.4vh); }
+.g .z { position: absolute; top: 2%; right: 2%; width: 35%; }
+.g .ok { position: absolute; top: -3vw; right: -3vw; width: 16vw; animation: popin .4s cubic-bezier(.3,1.8,.5,1); }
+.g.nope { animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-3vw); } 75% { transform: translateX(3vw); } }
+@keyframes popin { from { transform: scale(0); } }
+
+/* kijken naar de tv */
+.look { width: 46vw; margin: 6vh auto 0; animation: float 2.4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-2vh); } }
+
+/* grote knop */
+.button { display: flex; flex-direction: column; align-items: center; background: radial-gradient(circle at 50% 60%, #fff, transparent 70%); }
+.big {
+  margin-top: 3vh; width: 78vw; height: 78vw; border-radius: 50%;
+  background: var(--pc); padding: 12vw;
+  box-shadow: 0 3vw 0 rgba(0,0,0,.25), 0 0 0 4vw #fff, 0 0 0 6vw var(--pc);
+  animation: breathe 1.1s ease-in-out infinite;
+}
+.big svg { width: 100%; height: 100%; }
+.big.hit { animation: hit .25s; }
+@keyframes breathe { 50% { transform: scale(1.05); } }
+@keyframes hit { 0% { transform: scale(.85) rotate(-10deg); } 100% { transform: scale(1); } }
+.left { display: flex; flex-wrap: wrap; justify-content: center; max-width: 86vw; gap: 3vw; margin-top: 6vh; }
+.left i { width: 7vw; height: 7vw; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 1.2vw #fff; }
+
+/* wachten */
+.wait .turn { position: relative; width: 50vw; margin: 4vh auto 0; background: #fff; border-radius: 50%; padding: 4vw; box-shadow: 0 0 0 2vw rgba(255,255,255,.6); }
+.wait .turn .avatar { width: 100%; animation: float 1.6s ease-in-out infinite; }
+.wait .dots { position: absolute; bottom: -10vw; left: 50%; transform: translateX(-50%); width: 30vw; padding: 2vw 3vw; background: #ff7a1a; border-radius: 10vw; }
+.wait .look { width: 30vw; margin-top: 12vh; }
+
+/* resultaat */
+.result { display: flex; flex-direction: column; align-items: center; }
+.result .me { width: 50vw; margin-top: 8vh; animation: float 1s ease-in-out infinite; }
+.result .score { margin-top: 5vh; }
+.result .stars { display: flex; gap: 2vw; }
+.result .star { width: 15vw; }
+.result .look { width: 26vw; margin-top: 5vh; }
+
+/* kiezen in het sprookje: twee grote plaatjes */
+.choice { display: flex; flex-direction: column; align-items: center; }
+.choice .opts { display: flex; flex-direction: column; gap: 4vh; margin-top: 1vh; }
+.choice .opt { width: 58vw; height: 58vw; max-height: 34vh; max-width: 34vh; border-radius: 50%; background: #fff; padding: 2vw;
+  box-shadow: 0 2vw 0 rgba(0,0,0,.2), 0 0 0 2vw #fff; transition: transform .15s, opacity .2s; }
+.choice .opt svg { width: 100%; height: 100%; }
+.choice .opt:active { transform: scale(.92); }
+.choice .opt.on { box-shadow: 0 0 0 2.5vw var(--pc), 0 0 6vw var(--pc); transform: scale(1.06); }
+.choice.voted .opt:not(.on) { opacity: .35; }
+
+/* tussenkaart: "deze?" bij een figuurtje, korte uitleg bij een spel */
+.kaart {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+  padding: calc(env(safe-area-inset-top) + 2vh) 4vw calc(env(safe-area-inset-bottom) + 2vh);
+  background: linear-gradient(180deg, #fff4d6, #ffd99a);
+  animation: kaart-in .25s ease-out;
+}
+.kaart[hidden] { display: none; }
+@keyframes kaart-in { from { transform: scale(.9); opacity: 0; } }
+.kaart .figuur { width: 74vw; max-width: 50vh; background: #fff; border-radius: 50%; padding: 6vw; box-shadow: 0 0 0 3vw var(--pc); }
+.kaart .figuur .avatar { width: 100%; animation: float 1.8s ease-in-out infinite; }
+.kaart .uitleg { width: 90vw; max-width: 56vh; border-radius: 9%; box-shadow: 0 0 0 1.6vw #fff, 0 3vw 0 rgba(0,0,0,.15); }
+.kaart .knoppen { display: flex; align-items: center; justify-content: center; gap: 7vw; width: 100%; }
+.kaart .knoppen button { transition: transform .15s; }
+.kaart .knoppen button:active { transform: scale(.92); }
+.kaart .terug, .kaart .luister { width: 18vw; max-width: 12vh; }
+.kaart .luister { border-radius: 50%; background: #2f8cff; padding: 3.5vw; box-shadow: 0 0 0 1vw #fff; }
+.kaart .ja { width: 34vw; max-width: 22vh; animation: breathe 1.1s ease-in-out infinite; }
+
+/* bewegingen van de uitleg: alles in dezelfde lus van 2,6 seconden, gebaar op 25% */
+.uitleg { --lus: 2.6s; }
+.uitleg [class^="u-"] { animation: 2.6s ease-in-out infinite both; animation-duration: var(--lus); }
+.uitleg.doe-snel .u-hand, .uitleg.doe-snel .u-knop, .uitleg.doe-snel .u-golf { animation-duration: .5s; }
+.uitleg .u-hand { animation-name: u-hand; }
+@keyframes u-hand { 0%, 12%, 40%, 100% { transform: translate(14px, 22px); } 25%, 29% { transform: translate(0, 4px); } }
+.uitleg .u-knop { animation-name: u-knop; }
+@keyframes u-knop { 0%, 21%, 36%, 100% { transform: scale(1); } 26% { transform: scale(.8); } }
+.uitleg .u-golf { animation-name: u-golf; }
+@keyframes u-golf { 0%, 25% { transform: scale(.9); opacity: 0; } 28% { opacity: 1; } 50%, 100% { transform: scale(1.7); opacity: 0; } }
+.uitleg.doe-veeg .u-hand { animation-name: u-veeg; }
+@keyframes u-veeg { 0%, 12% { transform: translateY(36px); } 28%, 45% { transform: translateY(-38px); } 70%, 100% { transform: translateY(36px); } }
+.uitleg .u-spoor { animation-name: u-spoor; }
+@keyframes u-spoor { 0%, 12%, 55%, 100% { opacity: .2; } 28% { opacity: 1; } }
+.uitleg.doe-hou .u-hand { animation-name: u-houhand; }
+@keyframes u-houhand { 0%, 4%, 34%, 100% { transform: translate(14px, 22px); } 9%, 26% { transform: translate(0, 4px); } }
+.uitleg .u-vol { animation-name: u-vol; animation-timing-function: linear; }
+@keyframes u-vol { 0%, 9%, 29%, 100% { stroke-dashoffset: 100; } 25%, 28% { stroke-dashoffset: 0; } }
+.uitleg.doe-zak .u-hand { animation-name: u-zakhand; animation-timing-function: linear; }
+@keyframes u-zakhand { 0%, 15% { transform: translateY(-44px); } 40%, 46% { transform: translateY(40px); } 52% { transform: translate(26px, 14px); } 58% { transform: translateY(-12px); } 64% { transform: translate(-26px, 14px); } 70% { transform: translateY(40px); } 76% { transform: translate(26px, 14px); } 82% { transform: translateY(-12px); } 90%, 100% { transform: translateY(-44px); } }
+.uitleg .u-baan { animation-name: u-baan; }
+@keyframes u-baan { 0%, 44%, 90%, 100% { opacity: 0; } 50%, 82% { opacity: 1; } }
+.uitleg.doe-sleep .u-hand { animation-name: u-sleephand; }
+@keyframes u-sleephand { 0%, 4% { transform: translateY(-20px); } 20%, 25% { transform: translateY(30px); } 34%, 60% { transform: translate(20px, 44px); } 90%, 100% { transform: translateY(-20px); } }
+.uitleg .u-bal { animation-name: u-bal; }
+@keyframes u-bal { 0%, 4% { transform: none; opacity: 1; } 20%, 25% { transform: translateY(50px); opacity: 1; } 36% { transform: translateY(-60px); opacity: 0; } 37%, 80% { transform: none; opacity: 0; } 95%, 100% { transform: none; opacity: 1; } }
+.uitleg .u-kantel { animation-name: u-kantel; }
+@keyframes u-kantel { 0%, 50%, 100% { transform: scale(.72) rotate(0); } 25% { transform: scale(.72) rotate(-28deg); } 75% { transform: scale(.72) rotate(28deg); } }
+
+.uitleg .u-stok { animation-name: u-stok; }
+@keyframes u-stok { 0%, 22% { transform: rotate(-4deg); } 32%, 38% { transform: rotate(48deg); } 65%, 100% { transform: rotate(-4deg); } }
+.uitleg .u-ezel { animation-name: u-ezel; }
+@keyframes u-ezel { 0%, 31% { transform: rotate(0); } 40% { transform: rotate(-20deg); } 54% { transform: rotate(13deg); } 68% { transform: rotate(-7deg); } 82%, 100% { transform: rotate(0); } }
+.uitleg .u-snoep { animation-name: u-snoep; animation-timing-function: ease-in; }
+@keyframes u-snoep { 0%, 32% { transform: none; opacity: 0; } 34% { opacity: 1; } 62%, 88% { transform: translateY(140px); opacity: 1; } 96%, 100% { transform: translateY(140px); opacity: 0; } }
+.uitleg .u-straat { animation-name: u-straat; animation-timing-function: linear; animation-duration: 1.3s; }
+@keyframes u-straat { to { transform: translateX(-150px); } }
+.uitleg .u-wiel { animation-name: u-wiel; animation-timing-function: linear; animation-duration: .5s; }
+@keyframes u-wiel { to { transform: rotate(360deg); } }
+.uitleg .u-sneeuwman { animation-name: u-sneeuwman; animation-timing-function: linear; }
+@keyframes u-sneeuwman { from { transform: translateX(300px); } to { transform: translateX(-333px); } }
+.uitleg .u-ster { animation-name: u-ster; }
+@keyframes u-ster { 0%, 46% { transform: scale(1); opacity: 1; } 54%, 100% { transform: scale(2); opacity: 0; } }
+.uitleg .u-spring { animation-name: u-spring; }
+@keyframes u-spring { 0%, 27% { transform: none; animation-timing-function: ease-out; } 47% { transform: translateY(-100px); animation-timing-function: ease-in; } 67%, 100% { transform: none; } }
+.uitleg .u-mikpunt { animation-name: u-mikpunt; }
+@keyframes u-mikpunt { 0% { transform: translate(-50px, -20px); } 22%, 70% { transform: none; } 100% { transform: translate(-50px, -20px); } }
+.uitleg .u-graan { animation-name: u-graan; }
+@keyframes u-graan { 0%, 25% { transform: translate(-60px, 100px); opacity: 0; } 27% { opacity: 1; } 42%, 58% { transform: none; opacity: 1; } 62%, 100% { transform: none; opacity: 0; } }
+.uitleg .u-eend { animation-name: u-eend; }
+@keyframes u-eend { 0%, 40% { transform: none; } 60%, 85% { transform: translateX(-36px); } 100% { transform: none; } }
+.uitleg .u-hart { animation-name: u-hart; }
+@keyframes u-hart { 0%, 60% { transform: translateY(16px); opacity: 0; } 68%, 86% { transform: none; opacity: 1; } 96%, 100% { transform: translateY(-10px); opacity: 0; } }
+.uitleg .u-maan { animation-name: u-maan; }
+@keyframes u-maan { 0%, 30% { transform: translateY(60px) scale(.3); opacity: 0; } 50%, 90% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+.uitleg .u-praat { animation-name: u-praat; animation-duration: .9s; }
+@keyframes u-praat { 50% { transform: translateY(-7px); } }
+.uitleg .u-lijn { animation-name: u-lijn; }
+@keyframes u-lijn { 0%, 27% { transform: translateY(84px); } 45%, 48% { transform: translateY(186px); } 72%, 92% { transform: translateY(56px); } 100% { transform: translateY(84px); } }
+.uitleg .u-vis { animation-name: u-vis; }
+@keyframes u-vis { 0% { transform: translateX(-190px); } 40%, 47% { transform: none; } 71%, 92% { transform: translateY(-130px) rotate(-50deg); opacity: 1; } 99% { transform: translateY(-130px) rotate(-50deg); opacity: 0; } 100% { transform: translateX(-190px); opacity: 0; } }

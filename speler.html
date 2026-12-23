@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#ffe9b8">
+  <title>Feestspel</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
+  <link rel="stylesheet" href="katapult.css">
+  <link rel="stylesheet" href="gebaren.css">
+  <link rel="stylesheet" href="speler.css">
+  <link rel="stylesheet" href="stuur.css">
+  <script src="vendor/peerjs.min.js"></script>
+</head>
+<body data-net="connecting">
+  <div id="app"></div>
+  <div id="netdot" class="netdot"></div>
+  <div class="connecting"><i></i><i></i><i></i></div>
+  <div id="help" class="help">
+    <p>Het verbinden lukt nog niet.</p>
+    <p>Staat het spel open op het grote scherm? Scan dan de QR-code opnieuw, of zet deze gsm op dezelfde wifi.</p>
+    <button type="button" onclick="location.reload()">Probeer opnieuw</button>
+  </div>
+  <script>
+    // Bewust los van speler.js, zodat dit ook verschijnt als de rest niet laadt.
+    (function () {
+      var since = Date.now();
+      setInterval(function () {
+        if (document.body.getAttribute('data-net') === 'online') since = Date.now();
+        document.getElementById('help').style.display = Date.now() - since > 15000 ? 'block' : 'none';
+      }, 1000);
+    })();
+  </script>
+  <script type="module" src="speler.js"></script>
+</body>
+</html>

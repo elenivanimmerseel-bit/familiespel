@@ -1,0 +1,65 @@
+/* eigen beweging per spel op de gsm, hoort bij gebaren.js */
+.gebaren, .gebaar { touch-action: none; }
+.gebaar { display: flex; flex-direction: column; height: 100%; padding-bottom: 2vh; }
+.gb-kop { flex: none; display: flex; align-items: center; justify-content: center; gap: 5vw; padding: 2vh 6vw 0; }
+.gb-kop .me.small { flex: none; width: min(22vw, 13vh); margin: 2vw; }
+.gb-kop .left { justify-content: flex-start; max-width: 52vw; gap: 2.4vw; margin: 0; }
+.gb-kop .left i { width: 5.4vw; height: 5.4vw; box-shadow: 0 0 0 .9vw #fff; }
+.gb-vlak { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+.gb-vlak > * { grid-area: 1 / 1; }
+.gb-hand { position: relative; width: 22vmin; opacity: 0; pointer-events: none; }
+.hint .gb-hand { opacity: 1; }
+
+/* piñata: vegen */
+.gb-stok { width: 62vmin; padding: 9vmin; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 3vmin #fff, 0 0 0 5vmin var(--pc); }
+.gb-veeg.raak .gb-stok { animation: gb-raak .3s; }
+@keyframes gb-raak { 0% { transform: scale(.8) rotate(-50deg); } 100% { transform: none; } }
+.gb-veeg.hint .gb-hand { animation: gb-veeg 1.6s ease-in infinite; }
+@keyframes gb-veeg { 0%, 20% { transform: translate(-30vmin, 26vmin); } 45%, 70% { transform: translate(34vmin, -26vmin); opacity: 1; } 80%, 100% { transform: translate(34vmin, -26vmin); opacity: 0; } }
+
+/* skiën: inhouden en loslaten */
+.gb-knop { position: relative; width: 66vmin; height: 66vmin; padding: 13vmin; border-radius: 50%; background: var(--pc); box-shadow: 0 2vmin 0 2vmin rgba(0,0,0,.18), 0 0 0 4vmin #fff; transition: transform .15s cubic-bezier(.3, 2, .5, 1); }
+.gb-knop > svg:last-child { width: 100%; height: 100%; }
+.gb-ring { position: absolute; inset: -4vmin; transform: rotate(-90deg); }
+.gb-ring circle { fill: none; stroke: #ffc400; stroke-width: 7; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.laadt .gb-ring circle, .hint .gb-ring circle { opacity: 1; }
+.laadt .gb-ring circle { transition: stroke-dashoffset .6s linear; stroke-dashoffset: 0; }
+.laadt .gb-knop { transform: scale(1.04, .84) translateY(5vmin); transition: transform .6s ease-out; }
+.gb-spring .gb-hand { transform: translateY(12vmin); }
+.gb-spring.hint .gb-hand { animation: gb-hou 1.8s ease-in-out infinite; }
+.gb-spring.hint .gb-ring circle { animation: gb-vol 1.8s linear infinite; }
+@keyframes gb-hou { 0%, 100% { transform: translateY(26vmin); } 20%, 62% { transform: translateY(12vmin) scale(.9); } 75% { transform: translateY(26vmin); } }
+@keyframes gb-vol { 0%, 20% { stroke-dashoffset: 100; } 62%, 66% { stroke-dashoffset: 0; } 67%, 100% { stroke-dashoffset: 100; } }
+
+/* vissen: slepen, en rondjes draaien als er een visje hangt */
+.gb-water { --diep: 0; position: relative; justify-self: stretch; align-self: stretch; margin: 2vh 6vw 1vh; border-radius: 6vmin; overflow: hidden; background: linear-gradient(#c9efff 0 9%, #4db8ee 9%, #0d4f8b); }
+.gb-lijn { position: absolute; left: calc(50% - 2px); top: 0; width: 4px; height: calc(12% + 72% * var(--diep)); background: #fff; }
+.gb-haak { position: absolute; left: calc(50% - 50 / 70 * 20vmin); top: calc(11% + 72% * var(--diep)); width: 20vmin; }
+.gb-water .gb-hand { position: absolute; left: calc(50% + 2vmin); top: 16%; }
+.gb-vis.hint:not(.beet) .gb-hand, .gb-vis.hint:not(.beet) .gb-haak { animation: gb-zak 2.4s ease-in-out infinite; }
+@keyframes gb-zak { 0%, 15% { transform: none; } 70%, 85% { transform: translateY(24vh); } 100% { transform: none; } }
+.gb-molen { display: none; width: 76vmin; }
+.beet .gb-water { display: none; }
+.beet .gb-molen { display: block; }
+.beet .gb-vlak::after { content: ''; grid-area: 1 / 1; width: 90vmin; height: 90vmin; border-radius: 50%; border: 2.5vmin dashed var(--pc); opacity: .55; pointer-events: none; animation: gb-rond 2.4s linear infinite; }
+.beet.hint .gb-molen svg { animation: gb-rond 1.6s linear infinite; }
+@keyframes gb-rond { to { transform: rotate(360deg); } }
+
+/* sprookje: wrijven, zwaaien, vasthouden */
+.gb-ding { width: 62vmin; border-radius: 50%; box-shadow: 0 0 0 3vmin #fff, 0 0 0 5vmin var(--pc); transition: transform .3s cubic-bezier(.3, 1.8, .5, 1); }
+.gb-ding.vast { transition: none; }
+.gb-doe .gb-hand { transform: translateY(14vmin); }
+.gb-heen.hint .gb-hand { animation: gb-heen 1s ease-in-out infinite; }
+.gb-op.hint .gb-hand { animation: gb-op 1s ease-in-out infinite; }
+.gb-hou.hint .gb-hand { animation: gb-hou 1.8s ease-in-out infinite; }
+@keyframes gb-heen { 0%, 100% { transform: translate(-24vmin, 10vmin); } 50% { transform: translate(24vmin, 10vmin); } }
+@keyframes gb-op { 0%, 100% { transform: translateY(32vmin); } 50% { transform: translateY(-18vmin); } }
+
+/* gsm gekanteld */
+@media (orientation: landscape) {
+  .gebaar { flex-direction: row; }
+  .gb-kop { flex-direction: column; width: 30vw; padding: 0 0 0 4vw; gap: 4vh; }
+  .gb-kop .me.small { width: 26vh; margin: 2vh; padding: 2vh; box-shadow: 0 0 0 2vh var(--pc); }
+  .gb-kop .left { max-width: 26vw; gap: 1.4vw; justify-content: center; }
+  .gb-kop .left i { width: 2.6vw; height: 2.6vw; box-shadow: 0 0 0 .5vw #fff; }
+}

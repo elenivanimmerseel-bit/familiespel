@@ -1,0 +1,25 @@
+/* katapult op de gsm (eendjes): slepen en loslaten */
+.sling { touch-action: none; }
+.slinghead { flex: none; display: flex; align-items: center; justify-content: center; gap: 5vw; padding: 2vh 6vw 0; }
+.slinghead .me.small { flex: none; width: min(22vw, 13vh); margin: 2vw; }
+.slinghead .left { flex: 0 1 auto; justify-content: flex-start; max-width: 52vw; gap: 2.4vw; margin: 0; }
+.slinghead .left i { width: 5.4vw; height: 5.4vw; box-shadow: 0 0 0 .9vw #fff; }
+.slingbox { display: flex; flex-direction: column; height: 100%; padding-bottom: 2vh; touch-action: none; cursor: grab; }
+.slingbox.pulling { cursor: grabbing; }
+.slingbox .slingsvg { flex: 1; min-width: 0; min-height: 0; width: 100%; margin-top: 1vh; overflow: visible; }
+.slingbox.hint .pouchin { animation: slinghint 2.2s ease-in-out infinite; }
+.slingbox .hand { opacity: 0; pointer-events: none; }
+.slingbox.hint .hand { opacity: 1; animation: slinghint 2.2s ease-in-out infinite; }
+.slingbox .hand g { transform: translate(150px, 128px); }
+@keyframes slinghint { 0%, 15% { transform: translateY(0); } 65%, 80% { transform: translateY(130px); } 88%, 100% { transform: translateY(0); } }
+.slingbox.reload .pouchin { animation: slingreload .6s; }
+@keyframes slingreload { 0%, 45% { transform: scale(0); } 80% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+/* gsm gekanteld: katapult naast het figuurtje */
+@media (orientation: landscape) {
+  .slingbox { flex-direction: row; }
+  .slinghead { flex-direction: column; width: 34vw; padding: 0 0 0 4vw; gap: 4vh; }
+  .slinghead .me.small { width: 26vh; margin: 2vh; padding: 2vh; box-shadow: 0 0 0 2vh var(--pc); }
+  .slinghead .left { max-width: 28vw; gap: 1.4vw; justify-content: center; }
+  .slinghead .left i { width: 2.6vw; height: 2.6vw; box-shadow: 0 0 0 .5vw #fff; }
+}
