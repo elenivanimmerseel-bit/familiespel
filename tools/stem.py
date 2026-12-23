@@ -1,11 +1,12 @@
-"""Knipt de ene lange opname van Tante Neni in losse zinnen voor het speurspel.
+"""Knipt één lange opname in losse zinnen, voor het speurspel of voor stem/tekst.js.
 
   python tools/stem.py opname.m4a kasteel/tekst.js uitmap [--model map]
+  python tools/stem.py opname.m4a stem/tekst.js stem --voor ""
 
 De opname is: zin, stilte, zin, stilte, in de volgorde van het tekstbestand. Een zin die opnieuw
 gelezen is, mag erin blijven: de laatste goede versie telt. Een spraakherkenner luistert mee en
 legt elk stukje bij de juiste zin, dus een korte of lange stilte op de verkeerde plek is geen ramp.
-Schrijft ka-<code>.mp3 en verslag.txt. Zinnen met een lage score staan bovenaan het verslag.
+Schrijft ka-<code>.mp3 (--voor kiest een ander begin) en verslag.txt. Zinnen met een lage score staan bovenaan het verslag.
 
 Nodig: ffmpeg, `pip install sherpa-onnx numpy`, en het model sherpa-onnx-whisper-small van
 https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
@@ -112,6 +113,7 @@ def main():
     p.add_argument('opname'); p.add_argument('tekst'); p.add_argument('uit')
     p.add_argument('--model', default='sherpa-onnx-whisper-small')
     p.add_argument('--enkel', nargs='+', help='codes van de zinnen in deze opname, als het er maar een paar zijn')
+    p.add_argument('--voor', default='ka-', help='begin van de bestandsnaam')
     a = p.parse_args()
     lijst, golf = [z for z in zinnen(a.tekst) if not a.enkel or z[0] in a.enkel], lees(a.opname)
     delen = stukjes(golf)
@@ -128,7 +130,7 @@ def main():
         v, t, s = [k for k in keuzes if k[2] >= top - 0.12][-1]
         b, e = max(0, delen[v][0] - 0.08), delen[t - 1][1] + 0.2
         subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{b:.3f}', '-t', f'{e - b:.3f}', '-i', a.opname, '-ac', '1', '-ar', '44100',
-                        '-af', f'loudnorm=I=-17:TP=-1.5:LRA=11,afade=t=in:d=0.04,afade=t=out:st={e - b - 0.12:.3f}:d=0.12', '-c:a', 'libmp3lame', '-b:a', '80k', os.path.join(a.uit, f'ka-{code}.mp3')], check=True)
+                        '-af', f'loudnorm=I=-17:TP=-1.5:LRA=11,afade=t=in:d=0.04,afade=t=out:st={e - b - 0.12:.3f}:d=0.12', '-c:a', 'libmp3lame', '-b:a', '80k', os.path.join(a.uit, f'{a.voor}{code}.mp3')], check=True)
         verslag.append((s, code, zin, ' '.join(gehoord[v:t]).strip(), b, e, len(keuzes)))
     with open(os.path.join(a.uit, 'verslag.txt'), 'w', encoding='utf-8') as f:
         for s, code, zin, hoorde, b, e, keer in sorted(verslag):

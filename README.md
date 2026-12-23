@@ -20,11 +20,12 @@
 - `js/games.js` : lijst van de vijf spellen
 - `js/games/pinata.js` : spel 1
 - `js/storage.js` : lege plek voor de latere top 3
+- `stem/` : de gesproken zinnen buiten het kasteel, twee per spel. `tekst.js` : de zinnen, `<code>.mp3` : de opname, `stem.js` : speelt ze af. Een zin vervangen kan door een nieuw bestand met dezelfde naam te plaatsen, of met `tools/stem.py`
 
 ## Speurspel in het kasteel (het spel van Tante Neni)
 - `kasteel/kamers.js` : de zes kamers, met wat er open kan en waar. `kasteel/zaak.js` : wie de dief is, de aanwijzingen en wat waar ligt (elke keer anders)
 - `kasteel/tv.js` : spelverloop op de tv, `kasteel/gsm.js` : schermen op de gsm, `kasteel/delen.js` : verdachten en tekeningen, `kasteel/tekst.js` : de zinnen
-- `ka-<code>.mp3` : de opnames van Tante Neni bij `kasteel/tekst.js`, geknipt uit één lange opname met `tools/stem.py`. Ontbreekt er een, dan leest de browser voor
+- `ka-<code>.mp3` : de opnames van Tante Neni bij `kasteel/tekst.js`, geknipt uit één lange opname met `tools/stem.py`. Ontbreekt er een, dan blijft het even stil
 - `kasteel/proef.html` : uitproberen met tv en één gsm op één scherm
 - `sprookje.js`, `sprookje-tekst.js` en de opnames `sp-*.m4a` zijn van het vorige verhaal. Ze worden niet meer gestart, maar blijven bewaard
 

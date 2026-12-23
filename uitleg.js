@@ -2,7 +2,7 @@
 // een filmpje van enkele seconden toont wat je doet, en een luidsprekerknop leest één zin voor.
 //
 // Verandert de besturing van een spel? Pas dan hier drie dingen aan:
-//   zeg  : de zin die voorgelezen wordt (kort houden)
+//   de zin die voorgelezen wordt: <spel>_gsm in stem/tekst.js, met een nieuwe opname
 //   doe  : het gebaar op het getekende gsm'etje, één van:
 //          'tik' | 'snel' (snel tikken) | 'kies' (één van twee plaatjes) |
 //          'veeg' (naar boven vegen) | 'sleep' (naar achter trekken en loslaten) |
@@ -25,7 +25,6 @@ const speler = (char, x, y, s, mood) => `<g transform="translate(${x} ${y}) scal
 
 export const UITLEG = {
   pinata: {
-    zeg: 'Is het jouw beurt? Veeg dan heel hard over het scherm en sla tegen de piñata!',
     doe: 'veeg',
     toon: (char) => `
       ${uitlegVeld('pinata')}
@@ -38,7 +37,6 @@ export const UITLEG = {
       <g transform="translate(102 212)"><g class="u-stok">${los('uit-stok')}</g></g>`,
   },
   fiets: {
-    zeg: 'Kantel je gsm naar links en rechts om te sturen. Schud om je cadeau te gebruiken!',
     doe: 'kantel',
     toon: (char) => `
       ${uitlegVeld('fiets')}
@@ -51,7 +49,6 @@ export const UITLEG = {
       </g>`,
   },
   ski: {
-    zeg: 'Duw op de knop en laat los om te springen. Hou je langer vast, dan spring je hoger!',
     doe: 'hou',
     toon: (char) => `
       ${uitlegVeld('ski')}
@@ -60,7 +57,6 @@ export const UITLEG = {
       <g class="u-spring">${speler(char, 55, 136, 0.74, 'joy')}<path d="M42 224 H138 q12 0 14 -10" fill="none" stroke="#ff7a1a" stroke-width="7" stroke-linecap="round"/></g>`,
   },
   eend: {
-    zeg: 'Trek het zakje graan naar beneden en laat los. Schiet het graan naar de eendjes!',
     doe: 'sleep',
     toon: (char) => `
       ${uitlegVeld('eend')}
@@ -75,7 +71,6 @@ export const UITLEG = {
       ${speler(char, 14, 178, 0.95, 'joy')}`,
   },
   sprookje: {
-    zeg: 'Je gsm is een zaklamp. Schijn in het kasteel, doe alles open wat je vindt, en ontdek wie de dief is!',
     doe: 'zoek',
     toon: (char) => `
       <image href="${new URL('fig/kasteel-bib.webp', import.meta.url).href}" x="-140" width="534" height="300"/>
@@ -84,7 +79,6 @@ export const UITLEG = {
       ${speler(char, 8, 176, 0.9, 'joy')}`,
   },
   zee: {
-    zeg: 'Sleep je haakje naar beneden. Heb je beet? Draai dan rondjes om het visje te vangen!',
     doe: 'zak',
     toon: (char) => `
       ${uitlegVeld('zee')}
@@ -120,31 +114,4 @@ export function uitlegSVG(gameId, char) {
     <defs><clipPath id="uitleg-clip"><rect width="300" height="300" rx="28"/></clipPath></defs>
     <g clip-path="url(#uitleg-clip)">${u.toon(char)}<g transform="translate(236 214)">${GEBAAR[u.doe]()}</g></g>
   </svg>`;
-}
-
-/* ------------------------------------------------------------ voorlezen */
-const kanPraten = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-const stemmen = () => (kanPraten ? speechSynthesis.getVoices() : []);
-if (kanPraten) stemmen(); // sommige browsers laden de stemmen pas na de eerste vraag
-const nlStem = () => {
-  const nl = stemmen().filter((v) => /^nl/i.test(v.lang || ''));
-  return nl.find((v) => /be/i.test(v.lang.slice(2))) || nl[0] || null;
-};
-// Alleen "nee" als we zeker weten dat er geen Nederlandse stem op het toestel staat.
-export const kanVoorlezen = () => kanPraten && (!stemmen().length || !!nlStem());
-
-export function leesVoor(gameId) {
-  if (!kanPraten) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(UITLEG[gameId].zeg);
-    const stem = nlStem();
-    if (stem) u.voice = stem;
-    u.lang = stem ? stem.lang : 'nl-BE';
-    u.rate = 0.95;
-    speechSynthesis.speak(u);
-  } catch (e) {}
-}
-export function stopVoorlezen() {
-  if (kanPraten) try { speechSynthesis.cancel(); } catch (e) {}
 }
