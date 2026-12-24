@@ -4,6 +4,7 @@ import { CHAR, CHARACTERS, avatarG, avatarSVG, gameIconSVG, starsRow, starSVG, p
 import { GAMES, GAME, wiens } from './games.js';
 import { unlockAudio, sfx, startMusic, stopMusic } from './sound.js';
 import { storage } from './storage.js';
+import { haalZin, zegZin } from './stem/stem.js';
 
 const $ = (s) => document.querySelector(s);
 const RESULTS_MS = 10000;
@@ -253,23 +254,10 @@ function reisNaar(gameId) {
     </div>`;
   showScreen('reis');
   GAME[gameId].load().catch(() => {}); // alvast ophalen
-  setTimeout(() => { sfx.welkom(gameId); zegWiens(gameId); }, 1200);
+  haalZin(`${gameId}_tv`);
+  setTimeout(() => { sfx.welkom(gameId); zegZin(`${gameId}_tv`); }, 1200);
   setTimeout(() => startGame(gameId), REIS_MS);
 }
-function zegWiens(gameId) {
-  if (!('speechSynthesis' in window)) return;
-  try {
-    const u = new SpeechSynthesisUtterance(`Het spel van ${wiens(gameId)}!`);
-    const stemmen = speechSynthesis.getVoices().filter((v) => /^nl/i.test(v.lang));
-    const stem = stemmen.find((v) => /be/i.test(v.lang)) || stemmen[0];
-    if (stem) u.voice = stem;
-    u.lang = stem ? stem.lang : 'nl-BE';
-    u.rate = 0.95;
-    u.pitch = 1.1;
-    speechSynthesis.speak(u);
-  } catch (e) { /* zonder stem gaat het spel gewoon door */ }
-}
-
 /* ------------------------------------------------------------- spel draaien */
 async function startGame(gameId) {
   const def = GAME[gameId];

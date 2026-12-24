@@ -4,7 +4,8 @@ import { CHARACTERS, CHAR, avatarSVG, gameIconSVG, starsRow, ICONS } from './art
 import { unlockAudio, sfx } from './sound.js';
 import { wiens } from './games.js';
 import { stuurScherm } from './stuur.js';
-import { uitlegSVG, kanVoorlezen, leesVoor, stopVoorlezen } from './uitleg.js';
+import { uitlegSVG } from './uitleg.js';
+import { haalZin, zegZin, stopZin } from './stem/stem.js';
 import { slingScreen } from './katapult.js';
 import { SPEUR } from './kasteel/gsm.js';
 import { veegScherm, springScherm, visScherm, doeScherm } from './gebaren.js';
@@ -89,7 +90,7 @@ function sluitKaart() {
   kaartVoor = null;
   kaart.hidden = true;
   kaart.innerHTML = '';
-  stopVoorlezen();
+  stopZin();
   evenRust();
 }
 
@@ -142,9 +143,10 @@ const SCREENS = {
       const id = b.dataset.g;
       buzz();
       sfx.tap();
+      haalZin(`${id}_gsm`); // alvast ophalen
       openKaart({ screen: 'lobby', id }, `<span class="bord">Het spel van ${wiens(id)}</span>${uitlegSVG(id, v.char)}`, {
         color: CHAR[v.char].color,
-        luister: kanVoorlezen() ? () => { buzz(); leesVoor(id); } : null,
+        luister() { buzz(); zegZin(`${id}_gsm`); },
         // Opnieuw stemmen op hetzelfde spel zou de stem wissen, dus dan niets sturen.
         ja() { sfx.vote(); if (v.vote !== id) send({ t: 'vote', game: id }); },
       });

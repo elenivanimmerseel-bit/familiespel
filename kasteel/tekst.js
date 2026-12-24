@@ -1,5 +1,5 @@
 // Zinnen van het speurspel. Tante Neni spreekt ze in: ka-<code>.mp3, naast index.html.
-// Ontbreekt een opname, dan leest de browser voor. tools/stem.py knipt haar ene lange opname.
+// Ontbreekt een opname, dan blijft het even stil. tools/stem.py knipt haar ene lange opname.
 export const ZINNEN = {
   begin1: "Op de heuvel staat het kasteel van Modest. Overdag is het er stil. 's\u00a0Nachts niet.",
   begin2: 'In de grote zaal ligt de Maansteen. Dankzij haar licht wordt Firmin elke ochtend weer een gewone jongen.',

@@ -15,7 +15,7 @@ const vak = ([x, y, b, h]) => `left:${x / 16}%;top:${y / 9}%;width:${b / 16}%;he
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 const FLUISTER = { spin: 'squeak', muis: 'squeak', ogen: 'hoot', sleutel: 'ding', loep: 'ding', teken: 'magic' };
 
-// De opnames van Tante Neni: ka-<code>.mp3 naast index.html. Ontbreekt er een, dan leest de browser voor.
+// De opnames van Tante Neni: ka-<code>.mp3 naast index.html. Ontbreekt er een, dan blijft het even stil.
 const banden = {};
 let speelt = null;
 function band(code) {
@@ -24,7 +24,6 @@ function band(code) {
 }
 function stil() {
   if (speelt) speelt();
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 // Geeft true als de opname gespeeld heeft (ook als ze onderbroken is), false als er geen is.
 function opname(code) {
@@ -49,24 +48,7 @@ function opname(code) {
 }
 async function spreek(code) {
   stil();
-  if (!await opname(code)) await lees(ZINNEN[code]);
-}
-
-let stem = null;
-function lees(tekst) {
-  const duur = 700 + tekst.length * 62;
-  if (!('speechSynthesis' in window)) return wacht(duur);
-  return new Promise((klaar) => {
-    const nl = speechSynthesis.getVoices().filter((v) => /^nl/i.test(v.lang || ''));
-    stem = nl.find((v) => /be/i.test(v.lang.slice(2))) || nl[0] || null;
-    if (!stem) { setTimeout(klaar, duur); return; }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(tekst);
-    u.voice = stem; u.lang = stem.lang; u.rate = 1.08;
-    u.onend = klaar; u.onerror = klaar;
-    speechSynthesis.speak(u);
-    setTimeout(klaar, duur + 3500);
-  });
+  if (!await opname(code)) await wacht(700 + ZINNEN[code].length * 62);
 }
 
 export function createGame(ctx) {
