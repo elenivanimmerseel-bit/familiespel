@@ -10,6 +10,7 @@ haalOp(['pinata'], ['ezel-lijf', 'ezel-kop', 'ezel-poot', 'ezel-staart', 'cactus
 
 const SWINGS = 6;
 const TURN_MS = 10000;
+const RAAP_MS = 5000; // zo lang mag iedereen snoep rapen
 const HIT_CHANCE = 0.7; // een zachte klap raakt iets minder, een harde iets meer
 const GROUND = 850;
 const PIV = { x: 960, y: -20 }; // ophangpunt touw
@@ -146,6 +147,9 @@ export function createGame(ctx) {
   let swinging = false;
   let endTimer = null;
   let breaker = null;
+  let uitslag = null; // { n, raak }: de gsm toont meteen of de laatste klap raak was
+  let rapen = false; // de ezel is open, iedereen mag tikken
+  const laatsteRaap = {};
   const pos = {}; // char -> {x,y,s} voor snoep-doelen
   const timers = [];
   const later = (ms, fn) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
@@ -213,6 +217,7 @@ export function createGame(ctx) {
     active = order[turn % order.length];
     phase = 'between';
     swingsLeft = SWINGS;
+    uitslag = null;
     drawWaiting();
     drawActive();
     drawHud();
@@ -268,6 +273,8 @@ export function createGame(ctx) {
   function impact() {
     if (phase !== 'turn' && phase !== 'between') return;
     const lucky = forceBreakSoon || Math.random() < HIT_CHANCE + (kracht - 0.5) * 0.4;
+    uitslag = { n: SWINGS - swingsLeft, raak: lucky };
+    ctx.refresh();
     if (lucky) {
       dmg++;
       hits[active]++;
@@ -358,7 +365,23 @@ export function createGame(ctx) {
       const base = w.getAttribute('transform');
       tween(1600, (p) => w.setAttribute('transform', `translate(0 ${-Math.abs(Math.sin(p * Math.PI * 3 + i)) * 40}) ${base}`));
     });
-    later(3000, shareCandy);
+    later(1200, () => { rapen = true; ctx.refresh(); });
+    later(1200 + RAAP_MS, () => { rapen = false; ctx.refresh(); shareCandy(); });
+  }
+
+  // Eén tik = één snoepje dat naar je figuurtje vliegt. Telt niet voor de score:
+  // wat blijft liggen wordt daarna verdeeld, dus ook wie niet tikt krijgt snoep.
+  function raap(char) {
+    const nu = performance.now();
+    if (!pos[char] || nu - (laatsteRaap[char] || 0) < 90) return;
+    laatsteRaap[char] = nu;
+    let vrij = candies.filter((c) => !c.target);
+    if (!vrij.length) { dropCandy(rnd(300, 1300), -30, false); vrij = candies.slice(-1); } // op? dan valt er nog eentje
+    naar(pick(vrij), char);
+    sfx.candy();
+  }
+  function naar(cd, ch, wacht = 0) {
+    cd.target = { x: pos[ch].x + rnd(-30, 30), y: pos[ch].y + rnd(-20, 30), t0: performance.now() + wacht, fx: cd.x, fy: cd.y };
   }
 
   function computeScores() {
@@ -378,8 +401,7 @@ export function createGame(ctx) {
       if (!pos[ch]) continue;
       const n = Math.round((scores[ch] / total) * ground.length);
       for (let i = 0; i < n && idx < ground.length; i++, idx++) {
-        const cd = ground[idx];
-        cd.target = { x: pos[ch].x + rnd(-30, 30), y: pos[ch].y + rnd(-20, 30), t0: performance.now() + i * 40, fx: cd.x, fy: cd.y };
+        naar(ground[idx], ch, i * 40);
       }
     }
     later(2600, () => {
@@ -506,12 +528,14 @@ export function createGame(ctx) {
 
   return {
     view(char) {
-      if (phase === 'turn' && char === active) return { screen: 'button', icon: 'stick', left: swingsLeft };
+      if (phase === 'turn' && char === active) return { screen: 'button', icon: 'stick', left: swingsLeft, uit: uitslag };
+      if (rapen) return { screen: 'button', icon: 'snoep' };
       if (phase === 'break' || phase === 'done') return { screen: 'watch' };
       return { screen: 'wait', who: active };
     },
     input(char, msg) {
       if (msg.a !== 'tap') return;
+      if (rapen) { raap(char); return; }
       if (phase === 'turn' && char === active && !swinging && swingsLeft > 0) swing(0.3 + Math.random() * 0.4); // elke klap net iets anders
     },
     playerLeft(char) {
