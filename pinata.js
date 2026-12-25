@@ -1,7 +1,6 @@
 // SPEL 1 - OMA EN OPA: Mexicaanse piñata (ezel)
 // Om beurten slaan. Per beurt 6 slagen (of tot de tijd op is).
-// Slaan = hard over de gsm vegen. Hoe sneller, hoe harder de klap en hoe meer
-// kans om te raken. De ezel heeft een geheim aantal "levens":
+// Slaan = tikken op de grote knop. De ezel heeft een geheim aantal "levens":
 // wie de laatste klap geeft, breekt hem open.
 // Score: 30 voor meedoen + tot 30 voor raken + 40 voor de laatste klap.
 import { avatarG, CHAR } from './art.js';
@@ -11,7 +10,7 @@ haalOp(['pinata'], ['ezel-lijf', 'ezel-kop', 'ezel-poot', 'ezel-staart', 'cactus
 
 const SWINGS = 6;
 const TURN_MS = 10000;
-const HIT_CHANCE = 0.7; // gemiddeld; zacht vegen raakt iets minder, hard vegen iets meer
+const HIT_CHANCE = 0.7; // een zachte klap raakt iets minder, een harde iets meer
 const GROUND = 850;
 const PIV = { x: 960, y: -20 }; // ophangpunt touw
 const ROPE = 390;
@@ -244,7 +243,7 @@ export function createGame(ctx) {
 
   /* ---------------------------------------------------- slaan */
   let stickAng = -15;
-  let kracht = 0.5; // 0 = zacht geveegd, 1 = heel hard
+  let kracht = 0.5; // 0 = zachte klap, 1 = heel hard
   function swing(k) {
     kracht = k;
     swinging = true;
@@ -507,14 +506,13 @@ export function createGame(ctx) {
 
   return {
     view(char) {
-      if (phase === 'turn' && char === active) return { screen: 'veeg', left: swingsLeft };
+      if (phase === 'turn' && char === active) return { screen: 'button', icon: 'stick', left: swingsLeft };
       if (phase === 'break' || phase === 'done') return { screen: 'watch' };
       return { screen: 'wait', who: active };
     },
     input(char, msg) {
-      if (msg.a !== 'slag') return;
-      const k = Math.max(0, Math.min(1, Number(msg.k) || 0));
-      if (phase === 'turn' && char === active && !swinging && swingsLeft > 0) swing(k);
+      if (msg.a !== 'tap') return;
+      if (phase === 'turn' && char === active && !swinging && swingsLeft > 0) swing(0.3 + Math.random() * 0.4); // elke klap net iets anders
     },
     playerLeft(char) {
       drawWaiting();
