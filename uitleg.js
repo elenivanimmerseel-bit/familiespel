@@ -25,7 +25,7 @@ const speler = (char, x, y, s, mood) => `<g transform="translate(${x} ${y}) scal
 
 export const UITLEG = {
   pinata: {
-    doe: 'veeg',
+    doe: 'tik',
     toon: (char) => `
       ${uitlegVeld('pinata')}
       <g transform="translate(168 -10)"><g class="u-ezel">

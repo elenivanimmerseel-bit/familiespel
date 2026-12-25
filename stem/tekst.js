@@ -5,7 +5,7 @@
 // tools/stem.py knipt ze uit één lange opname. Verandert de besturing van een spel, pas dan ook de zin aan.
 export const ZINNEN = {
   pinata_tv: 'Het spel van Oma en Opa!',
-  pinata_gsm: 'Is het jouw beurt? Veeg dan heel hard over het scherm en sla tegen de piñata!',
+  pinata_gsm: 'Is het jouw beurt? Sla tegen de piñata!',
   fiets_tv: 'Het spel van Mama en Papa!',
   fiets_gsm: 'Kantel je gsm naar links en rechts om te sturen. Schud om je cadeau te gebruiken!',
   ski_tv: 'Het spel van Moeke en Vake!',

@@ -7,7 +7,7 @@ import { stuurScherm } from './stuur.js';
 import { uitlegSVG } from './uitleg.js';
 import { haalZin, zegZin, stopZin } from './stem/stem.js';
 import { slingScreen } from './katapult.js';
-import { zetVast, magDraaien, onHou } from './vast.js';
+import { zetVast, onHou } from './vast.js';
 import { SPEUR } from './kasteel/gsm.js';
 import { veegScherm, springScherm, visScherm, doeScherm } from './gebaren.js';
 
@@ -113,7 +113,6 @@ function render(v) {
   // Kaart sluiten als het scherm wisselt, of als iemand anders net dat figuurtje koos.
   if (kaartVoor && (kaartVoor.screen !== v.screen || (v.taken && v.taken.includes(kaartVoor.id)))) sluitKaart();
   view = v;
-  magDraaien(v.screen === 'stuur');
   document.body.style.setProperty('--pc', v.char ? CHAR[v.char].color : '#ff7a1a');
   // Niet opnieuw tekenen als er niets wezenlijks veranderde (knoppen blijven dan "warm").
   const key = JSON.stringify(v);
@@ -176,9 +175,11 @@ const SCREENS = {
   // Algemene grote knop (piñata en later andere tik-spellen)
   button(v) {
     app.className = 'button';
+    const uit = v.uit ? `<div class="uit ${v.uit.raak ? 'raak' : 'mis'}">${ICONS[v.uit.raak ? 'raak' : 'mis']}</div>` : '';
     const left = v.left != null ? `<div class="left">${Array.from({ length: v.left }, () => '<i></i>').join('')}</div>` : '';
-    app.innerHTML = `${me(v, 'small')}<button class="big" id="big">${ICONS[v.icon] || ICONS.play}</button>${left}`;
+    app.innerHTML = `${me(v, 'small')}<button class="big" id="big">${ICONS[v.icon] || ICONS.play}${uit}</button>${left}`;
     const big = $('#big');
+    if (v.uit && v.uit.raak) buzz([80, 40, 120]);
     onTap(big, () => {
       buzz(30);
       sfx.tap();
