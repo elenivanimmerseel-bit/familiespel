@@ -5,7 +5,7 @@ body {
   font-family: ui-rounded, system-ui, sans-serif;
   background: linear-gradient(180deg, #fff4d6, #ffd99a);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  touch-action: manipulation;
+  touch-action: none; /* geen zoom, geen terugvegen; de lijsten hieronder mogen wel schuiven */
 }
 button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
 svg { display: block; }
@@ -24,7 +24,7 @@ body[data-net="connecting"] .connecting, body[data-net="lost"] .connecting { dis
 .help button { padding: 3vw 6vw; border-radius: 4vw; background: #ff7a1a; color: #fff; font-weight: 700; }
 
 /* figuurtje kiezen */
-.pick { overflow-y: auto !important; }
+.pick, .lobby { overflow-y: auto !important; touch-action: pan-y; overscroll-behavior: contain; }
 .pick .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vw; padding: 4vw; }
 .char {
   aspect-ratio: 1 / 1.15; border-radius: 6vw; background: #fff; padding: 2vw;
@@ -43,10 +43,14 @@ body[data-net="connecting"] .connecting, body[data-net="lost"] .connecting { dis
 .me .avatar { width: 100%; }
 .swap { position: absolute; top: calc(env(safe-area-inset-top) + 3vw); right: 3vw; width: 14vw; opacity: .8; }
 
+/* knop om in te houden (vast.js) */
+.hou { touch-action: none; transition: transform .2s; }
+.hou.in { transform: scale(1.35); transition: transform .7s linear; }
+.hou.nope { animation: shake .4s; }
+
 /* spel kiezen */
 .lobby .games { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 2vh 5vw 5vh; }
 .lobby .games .g:last-child:nth-child(odd) { grid-column: 1 / -1; width: 50%; justify-self: center; }
-.lobby { overflow-y: auto !important; }
 .g { position: relative; border-radius: 5vw; transition: transform .15s; }
 .g .game-icon { width: 100%; filter: drop-shadow(0 1vw 0 rgba(0,0,0,.18)); }
 .g:active { transform: scale(.93); }
