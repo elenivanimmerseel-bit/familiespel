@@ -16,8 +16,6 @@ export function maakAanwijzingen(dader) {
 }
 export const nieuweZaak = (dader = kies(VERDACHT)) => ({ dader, aanwijzingen: maakAanwijzingen(dader) });
 
-const PLEKKEN = 4; // zoveel plekken per kamer kunnen open, de andere doen deze keer niet mee
-
 // Wat ligt waar in deze kamer? Een afdruk ligt altijd op de plek waar je wrijft, een foto of het teken ergens anders.
 export function vulKamer(k, aanwijzing) {
   const K = KAMERS[k], ligt = {};
@@ -25,8 +23,8 @@ export function vulKamer(k, aanwijzing) {
   const doel = aanwijzing && aanwijzing.soort === 'afdruk' ? K.spoor : vrij[0];
   const tekens = schud(Object.keys(TEKENS)).slice(0, 3), t = tekens[0];
   ligt[doel] = aanwijzing || { soort: 'teken', t };
-  // In de laatste kamer telt de geheime deur ook als plek. Die gaat pas mee als het teken gevonden is.
-  const rest = vrij.filter((d) => d !== doel).slice(0, PLEKKEN - (aanwijzing ? 1 : 2));
+  // Alles gaat open: niets mag dood aanvoelen onder de zaklamp. Enkel de geheime deur wacht op het teken.
+  const rest = Object.keys(K.dingen).filter((d) => d !== doel && (aanwijzing || d !== K.schuil));
   const niets = schud(['spin', 'ogen', 'muis']);
   rest.forEach((d, i) => { ligt[d] = { soort: niets[i % niets.length] }; });
   return { k, doel, ligt, teken: aanwijzing ? null : t, tekens: schud(tekens), klopt: aanwijzing || null };

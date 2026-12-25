@@ -10,7 +10,7 @@ import { CHAR, avatarSVG } from '../art.js';
 
 export { nieuweZaak };
 const W = 1600, H = 900, KLEIN = 0.5; // het donker wordt op halve grootte getekend
-const OPEN_MS = 800, RUST_MS = 1500, HINT_MS = 6000, HULP_MS = 12000, BEURT_MS = 12000, EERSTE_UUR = 60, STRAF = 10; // straf in minuten op de kasteelklok
+const BEREIK = 230, OPEN_MS = 500, RUST_MS = 800, HINT_MS = 6000, HULP_MS = 12000, BEURT_MS = 12000, EERSTE_UUR = 60, STRAF = 10; // straf in minuten op de kasteelklok
 const vak = ([x, y, b, h]) => `left:${x / 16}%;top:${y / 9}%;width:${b / 16}%;height:${h / 9}%`;
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 const FLUISTER = { spin: 'squeak', muis: 'squeak', ogen: 'hoot', teken: 'magic' };
@@ -123,9 +123,9 @@ export function createGame(ctx) {
   /* ------------------------------------------------ een kamer binnengaan */
   async function binnen(k) {
     hier = vulKamer(k, zaak.aanwijzingen[gedaan.length]);
-    for (const c of players) { L[c].vast = null; laatLos(c); }
+    for (const c of players) { laatLos(c); L[c].vast = null; L[c].wacht = true; } // pas zoeken als de lamp beweegt
     geopend = new Set(); fout = null; gebeurd = false; uitTot = 0;
-    fase = 'binnen';
+    fase = 'zoek'; laatst = performance.now(); // zoeken kan meteen, ook terwijl de kamer nog verteld wordt
     const K = KAMERS[k], ds = Object.keys(K.dingen);
     q('.k-kamer').innerHTML = `<img class="k-laag" src="${kamer(k)}" alt="">
       ${ds.filter((d) => heeftOpen(k, d)).map((d) => `<img class="k-open" data-d="${d}" src="${open(k, d)}" alt="" style="${vak(K.dingen[d].plek)}">`).join('')}
@@ -135,10 +135,7 @@ export function createGame(ctx) {
     doos.classList.remove('kaart');
     sfx.knock();
     ctx.refresh();
-    if (!await zeg(k)) return;
-    fase = 'zoek'; laatst = performance.now();
-    ctx.refresh();
-    zeg(hier.klopt ? 'zoek' : 'hier');
+    if (await zeg(k) && fase === 'zoek') zeg(hier.klopt ? 'zoek' : 'hier');
   }
 
   /* ------------------------------------------------ zoeken en opendoen */
@@ -233,11 +230,14 @@ export function createGame(ctx) {
   let raf = 0, vorig = performance.now();
   function speurt(c, nu) {
     const p = L[c], ding = D();
-    const d = Object.keys(ding).find((k) => Math.hypot(ding[k].x - p.x, ding[k].y - p.y) < ding[k].r && doetMee(k) && nogNodig(k));
+    // Het dichtstbijzijnde ding in de lichtkring telt, je moet dus niet precies mikken.
+    const ver = (k) => Math.hypot(ding[k].x - p.x, ding[k].y - p.y);
+    const d = Object.keys(ding).filter((k) => nogNodig(k) && ver(k) < (doetMee(k) ? BEREIK : ding[k].r)).sort((a, b) => ver(a) - ver(b))[0];
     if (d !== p.vast) p.vast = null;
     if (!d || p.vast === d || players.some((o) => L[o].ding === d)) { p.boven = null; return; }
     if (p.boven !== d) { p.boven = d; p.sinds = nu; sfx.tick(); }
     if (nu - p.sinds < OPEN_MS) return;
+    if (!doetMee(d)) { p.vast = d; p.boven = null; sfx.knock(); zeg('hier'); return; } // de geheime deur, maar ze kennen het teken nog niet
     if (isPoort(d)) { p.ding = d; fout = null; ctx.refresh(); return; } // de geheime deur gaat open op de gsm, met het teken
     if (nu - laatst < RUST_MS || (hier.klopt && geopend.has(hier.doel))) return; // eerst even kijken naar wat er net openging
     p.vast = d; p.boven = null;
@@ -256,7 +256,7 @@ export function createGame(ctx) {
       p.el.classList.toggle('laag', p.y > 660); // anders valt het gezichtje van het scherm
       p.el.classList.toggle('rand', p.x > 1430);
       p.el.style.transform = `translate(${p.x / 16}cqw, ${p.y / 16}cqw)`;
-      if (fase === 'zoek' && !p.ding) speurt(c, nu);
+      if (fase === 'zoek' && !p.ding && !p.wacht) speurt(c, nu);
     }
     if (fase === 'gang') {
       const raak = players.some((c) => Math.hypot(L[c].x - K.gang.x, L[c].y - K.gang.y) < K.gang.r);
@@ -329,6 +329,7 @@ export function createGame(ctx) {
       p.er = true;
       if (fase === 'begin' && m.a === 'verder') naarKaart('start'); // de intro overslaan
       if (m.a === 'lamp' && !p.ding && Number.isFinite(m.x) && Number.isFinite(m.y)) {
+        p.wacht = false;
         p.tx = Math.max(0, Math.min(1, m.x)) * W;
         p.ty = Math.max(0, Math.min(1, m.y)) * H;
       }
