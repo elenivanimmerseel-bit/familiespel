@@ -10,7 +10,7 @@
 - `js/speler.js` : wat de gsm toont
 - `uitleg.js` : korte uitleg per spel op de gsm (filmpje en voorgelezen zin). Aanpassen als de besturing van een spel verandert.
 - `katapult.js` en `katapult.css` : de katapult op de gsm (eendjes)
-- `gebaren.js` en `gebaren.css` : de bewegingen op de gsm voor skiën, vissen en sprookje
+- `gebaren.js` en `gebaren.css` : de bewegingen op de gsm voor piñata, skiën, vissen en sprookje
 - `js/art.js` : alle tekeningen (figuurtjes, spelplaatjes). Uiterlijk aanpassen kan hier.
 - `fig/` : de 3D-beelden (figuurtjes, spelplaatjes, prijzen, achtergrond), klaar om te tonen
 - `beeld.js` : zet de achtergronden (`fig/veld-*`) en losse dingen (`fig/los-*`) in de spellen. `tools/velden.py` en `tools/sprook.py` (het sprookje) maken ze, `tools/kies.py` maakt de keuzeplaatjes, `tools/uitbeeld.py` en `tools/uitleg.py` maken de uitleg op de gsm, `tools/webp-velden.py` verkleint ze.
