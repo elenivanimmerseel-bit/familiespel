@@ -340,7 +340,7 @@ function renderQR() {
   $('#qr').innerHTML = svg;
   $('#qr').title = url;
   // Klik op de QR-code = extra speler openen in een nieuw tabblad (om te testen).
-  $('#qr').onclick = () => window.open(url, '_blank');
+  $('#qr').onclick = () => window.open(url + '&extra=1', '_blank');
 }
 
 function setNetStatus(s) {
