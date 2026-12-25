@@ -1,5 +1,5 @@
 // De gsm als controller. Toont wat het grote scherm vraagt (een "view").
-import { createClient, randomId, store } from './net.js';
+import { createClient, randomId, store, isLocal } from './net.js';
 import { CHARACTERS, CHAR, avatarSVG, gameIconSVG, starsRow, ICONS } from './art.js';
 import { unlockAudio, sfx } from './sound.js';
 import { wiens } from './games.js';
@@ -7,6 +7,7 @@ import { stuurScherm } from './stuur.js';
 import { uitlegSVG } from './uitleg.js';
 import { haalZin, zegZin, stopZin } from './stem/stem.js';
 import { slingScreen } from './katapult.js';
+import { zetVast, magDraaien, onHou } from './vast.js';
 import { SPEUR } from './kasteel/gsm.js';
 import { veegScherm, springScherm, visScherm, doeScherm } from './gebaren.js';
 
@@ -15,10 +16,21 @@ const app = $('#app');
 const params = new URLSearchParams(location.search);
 const code = params.get('k') || '';
 
-// Vaste id per tabblad, zodat je na herladen of slaapstand dezelfde speler blijft.
-// (Per tabblad, zodat je om te testen meerdere spelers in één browser kan openen.)
-let pid = store.get('feestspel-pid');
-if (!pid) { pid = randomId(); store.set('feestspel-pid', pid); }
+// Vaste id, zodat je na herladen, slaapstand of opnieuw scannen dezelfde speler blijft en
+// meteen terug in je spel zit. Bij het testen op de laptop (klik op de QR-code, of ?local=1)
+// geldt de id enkel per tabblad, zodat je meerdere spelers in één browser kan openen.
+const perTabblad = params.has('extra') || isLocal();
+const KAART_KEY = 'feestspel-gsm';
+const sleutel = `${code}-${params.get('s') || ''}`; // hoort bij één groot scherm
+function onthoudenPid() {
+  try {
+    const k = JSON.parse(localStorage.getItem(KAART_KEY));
+    return k && k.sleutel === sleutel ? k.pid : null;
+  } catch (e) { return null; }
+}
+const pid = store.get('feestspel-pid') || (!perTabblad && onthoudenPid()) || randomId();
+store.set('feestspel-pid', pid);
+if (!perTabblad) try { localStorage.setItem(KAART_KEY, JSON.stringify({ sleutel, pid })); } catch (e) {}
 
 // schermen waarop de speler iets moet doen: die melden zich met een trilling en een belletje
 const AAN_DE_BEURT = ['button', 'choice', 'sling', 'veeg', 'spring', 'vis', 'doe', 'k_kaart', 'k_verdacht'];
@@ -35,6 +47,7 @@ async function keepAwake() {
 }
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && keepAwake());
 document.addEventListener('pointerdown', () => { unlockAudio(); keepAwake(); }, { capture: true });
+zetVast();
 
 function onTap(el, fn) {
   el.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(e); });
@@ -100,6 +113,7 @@ function render(v) {
   // Kaart sluiten als het scherm wisselt, of als iemand anders net dat figuurtje koos.
   if (kaartVoor && (kaartVoor.screen !== v.screen || (v.taken && v.taken.includes(kaartVoor.id)))) sluitKaart();
   view = v;
+  magDraaien(v.screen === 'stuur');
   document.body.style.setProperty('--pc', v.char ? CHAR[v.char].color : '#ff7a1a');
   // Niet opnieuw tekenen als er niets wezenlijks veranderde (knoppen blijven dan "warm").
   const key = JSON.stringify(v);
@@ -111,7 +125,7 @@ function render(v) {
 
 const me = (v, cls = '') => `<div class="me ${cls}">${avatarSVG(v.char)}</div>`;
 const swapBtn = () => `<button class="swap" id="swap">${ICONS.swap}</button>`;
-const bindSwap = () => { const b = $('#swap'); if (b) onCalmTap(b, () => { buzz(); send({ t: 'unpick' }); }); };
+const bindSwap = () => { const b = $('#swap'); if (b) onHou(b, () => { buzz(); send({ t: 'unpick' }); }); };
 
 const SCREENS = {
   pick(v) {
@@ -210,7 +224,11 @@ const client = createClient(code, params.get('s'), {
   message(msg) { if (msg.t === 'view') render(msg.v); },
   status,
 });
-client.onOpen = (raw) => raw({ t: 'hello', pid });
+// Na opnieuw scannen staat het vorige tabblad soms nog open op de achtergrond, met dezelfde id.
+// Enkel het tabblad dat je ziet, meldt zich aan.
+const inBeeld = () => perTabblad || document.visibilityState === 'visible';
+client.onOpen = (raw) => { if (inBeeld()) raw({ t: 'hello', pid }); };
+document.addEventListener('visibilitychange', () => { if (inBeeld()) send({ t: 'hello', pid }); });
 
 if (!code) {
   app.className = 'watch';

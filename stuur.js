@@ -6,6 +6,7 @@
 // Berichten naar de tv: { a: 'klaar' }, { a: 'stuur', v: -1..1 }, { a: 'voorwerp' }.
 import { avatarSVG, ICONS, CHAR } from './art.js';
 import { sfx } from './sound.js';
+import { onHou } from './vast.js';
 import { VOORWERP, KANTEL } from './fiets-plaatjes.js';
 
 const VOL = 34; // graden kantelen voor helemaal links of rechts
@@ -102,7 +103,7 @@ function maakStuur(app, v, { buzz, send }) {
     } catch (e) {}
     setTimeout(() => { if (!modus && app.contains(wiel)) kies('vinger'); }, 700);
   });
-  wissel.addEventListener('pointerdown', (e) => { e.preventDefault(); if (modus === 'kantel') kies('vinger'); else if (sensorOk) kies('kantel'); });
+  onHou(wissel, () => { buzz(); if (modus === 'kantel') kies('vinger'); else if (sensorOk) kies('kantel'); });
   knop.addEventListener('pointerdown', (e) => { e.preventDefault(); gebruik(); });
 
   /* slepen met de vinger (of de muis) */
