@@ -1,8 +1,8 @@
 // Speurspel in het kasteel, het deel op de tv.
-// Drie kamers met elk een aanwijzing die verdachten uitschakelt, dan de kamer waar de dader zit.
-// Elke gsm is een zaklamp. Schijn je op iets, dan verschijnt het op je gsm en doe je het zelf open.
+// Twee kamers met elk een aanwijzing die verdachten uitschakelt, dan de kamer waar de dader zit.
+// Elke gsm is een zaklamp. Schijn je er even op, dan gaat het vanzelf open op de tv.
 import { KAMERS } from './kamers.js';
-import { VERDACHT, TEKENS, STEEN, isGroot, figuur, inhoud, klok, kamer, open, heeftOpen } from './delen.js';
+import { VERDACHT, STEEN, isGroot, figuur, inhoud, klok, kamer, open, heeftOpen } from './delen.js';
 import { nieuweZaak, vulKamer, onschuldig, kies } from './zaak.js';
 import { speelIntro } from './intro.js';
 import { ZINNEN } from './tekst.js';
@@ -10,10 +10,10 @@ import { CHAR, avatarSVG } from '../art.js';
 
 export { nieuweZaak };
 const W = 1600, H = 900, KLEIN = 0.5; // het donker wordt op halve grootte getekend
-const HINT_MS = 14000, BEURT_MS = 12000, EERSTE_UUR = 60, STRAF = 10; // straf in minuten op de kasteelklok
+const OPEN_MS = 800, RUST_MS = 1500, HINT_MS = 6000, HULP_MS = 12000, BEURT_MS = 12000, EERSTE_UUR = 60, STRAF = 10; // straf in minuten op de kasteelklok
 const vak = ([x, y, b, h]) => `left:${x / 16}%;top:${y / 9}%;width:${b / 16}%;height:${h / 9}%`;
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
-const FLUISTER = { spin: 'squeak', muis: 'squeak', ogen: 'hoot', sleutel: 'ding', loep: 'ding', teken: 'magic' };
+const FLUISTER = { spin: 'squeak', muis: 'squeak', ogen: 'hoot', teken: 'magic' };
 
 // De opnames van Tante Neni: ka-<code>.mp3 naast index.html. Ontbreekt er een, dan blijft het even stil.
 const banden = {};
@@ -65,8 +65,8 @@ export function createGame(ctx) {
   const g = q('canvas').getContext('2d');
 
   let leeft = true, fase = 'begin', aanwijzing = null, fout = null, licht = 0, minuten = 0;
-  let hier = null, tas = false, geopend = new Set(), laatst = 0, hint = null, beurt = 0; // hier = de kamer waar we zijn
-  let kaartSinds = 0, aanZet = -1, schuil = null, uitTot = 0, gebeurd = false;
+  let hier = null, geopend = new Set(), laatst = 0, hint = null, beurt = 0; // hier = de kamer waar we zijn
+  let vraagSinds = 0, kaartSinds = 0, aanZet = -1, schuil = null, uitTot = 0, gebeurd = false;
   const gedaan = [], weg = new Set(), hielp = {};
   const L = {}; // per speler: plek van de lamp en waar hij mee bezig is
   players.forEach((c, i) => {
@@ -76,7 +76,7 @@ export function createGame(ctx) {
     el.innerHTML = avatarSVG(c);
     q('.k-lampen').appendChild(el);
     const x = W * (i + 1) / (players.length + 1);
-    L[c] = { x, y: 480, tx: x, ty: 480, el, boven: null, sinds: 0, ding: null, vast: null, vond: null, er: true };
+    L[c] = { x, y: 480, tx: x, ty: 480, el, boven: null, sinds: 0, ding: null, vast: null, er: true };
     hielp[c] = 0;
   });
   const D = () => KAMERS[hier.k].dingen;
@@ -124,7 +124,7 @@ export function createGame(ctx) {
   async function binnen(k) {
     hier = vulKamer(k, zaak.aanwijzingen[gedaan.length]);
     for (const c of players) { L[c].vast = null; laatLos(c); }
-    tas = false; geopend = new Set(); fout = null; gebeurd = false; uitTot = 0;
+    geopend = new Set(); fout = null; gebeurd = false; uitTot = 0;
     fase = 'binnen';
     const K = KAMERS[k], ds = Object.keys(K.dingen);
     q('.k-kamer').innerHTML = `<img class="k-laag" src="${kamer(k)}" alt="">
@@ -142,35 +142,35 @@ export function createGame(ctx) {
   }
 
   /* ------------------------------------------------ zoeken en opendoen */
+  // Doet dit ding mee? De geheime deur pas als het teken gevonden is, zodat niemand moet gokken.
+  const doetMee = (d) => d in hier.ligt || (isPoort(d) && geopend.has(hier.doel));
   const isPoort = (d) => !hier.klopt && d === KAMERS[hier.k].schuil; // de deur met de vijf tekens
-  const mist = (d) => (d === hier.doel && !tas ? hier.nodig : null);
   // Het teken mag je blijven bekijken tot de deur open is.
   const nogNodig = (d) => !geopend.has(d) || (!hier.klopt && d === hier.doel);
   function toonVondst(i, d) {
     const v = q('.k-vondst'), [x, y] = D()[d].vond;
-    v.style.left = `${x / 16}%`;
-    v.style.top = `${y / 9}%`;
+    v.style.left = `${Math.max(13, Math.min(87, x / 16))}%`;
+    v.style.top = `${Math.max(24, Math.min(72, y / 9))}%`;
     v.innerHTML = inhoud(i);
+    v.classList.toggle('teken', i.soort === 'teken');
     opnieuw(v);
   }
   function gaOpen(c, d) {
     const i = hier.ligt[d], nieuw = !geopend.has(d);
     geopend.add(d);
     if (nieuw) hielp[c]++;
-    L[c].vond = i;
     laatst = performance.now();
     if (heeftOpen(hier.k, d)) q(`.k-open[data-d="${d}"]`).classList.add('aan');
     if (i.soort === 'ogen') flits();
     sfx.whoosh();
     if (FLUISTER[i.soort]) sfx[FLUISTER[i.soort]]();
     toonVondst(i, d);
-    if (i.soort === hier.nodig) tas = true;
-    if (i === hier.klopt) { const k = hier; setTimeout(() => leeft && hier === k && vraag(i), 1700); } else zeg(i.soort);
+    if (i === hier.klopt) { const k = hier; beurt++; stil(); q('.k-zin').textContent = ''; setTimeout(() => leeft && hier === k && vraag(i), 2600); } else zeg(i.soort);
     ctx.refresh();
   }
   function vraag(i) {
     aanwijzing = { ...i, mag: onschuldig(i).filter((v) => !weg.has(v)) };
-    fase = 'verdacht'; fout = null;
+    fase = 'verdacht'; fout = null; vraagSinds = performance.now();
     for (const c of players) laatLos(c);
     doos.classList.add('denk');
     sfx.magic();
@@ -181,6 +181,7 @@ export function createGame(ctx) {
     if (weg.has(v)) return;
     if (!aanwijzing.mag.includes(v)) { mis(v, 'nee', 'boing'); return; }
     weg.add(v);
+    fout = null; vraagSinds = performance.now();
     hielp[c]++;
     sfx.pop();
     q(`.k-rij b[data-v="${v}"]`).classList.add('weg');
@@ -195,7 +196,7 @@ export function createGame(ctx) {
     if (leeft) naarKaart(laatste() ? 'licht' : 'verder');
   }
   async function draaiTeken(c, t) {
-    if (t !== hier.teken) { mis(t, 'fout', 'plop'); return; }
+    if (t !== hier.teken) { mis(t, 'fout', 'plop'); toonVondst(hier.ligt[hier.doel], hier.doel); return; } // toon het teken nog eens
     const d = KAMERS[hier.k].schuil;
     geopend.add(d); hielp[c]++;
     sfx.knock(); sfx.whoosh();
@@ -209,7 +210,7 @@ export function createGame(ctx) {
     sfx.howl(true);
     zeg('schim');
   }
-  function laatLos(c) { const p = L[c]; if (p.ding) p.vast = p.ding; p.ding = null; p.vond = null; p.boven = null; }
+  function laatLos(c) { const p = L[c]; if (p.ding) p.vast = p.ding; p.ding = null; p.boven = null; }
 
   async function ontmasker() {
     fase = 'klaar';
@@ -232,15 +233,15 @@ export function createGame(ctx) {
   let raf = 0, vorig = performance.now();
   function speurt(c, nu) {
     const p = L[c], ding = D();
-    const d = Object.keys(ding).find((k) => Math.hypot(ding[k].x - p.x, ding[k].y - p.y) < ding[k].r && nogNodig(k));
+    const d = Object.keys(ding).find((k) => Math.hypot(ding[k].x - p.x, ding[k].y - p.y) < ding[k].r && doetMee(k) && nogNodig(k));
     if (d !== p.vast) p.vast = null;
     if (!d || p.vast === d || players.some((o) => L[o].ding === d)) { p.boven = null; return; }
     if (p.boven !== d) { p.boven = d; p.sinds = nu; sfx.tick(); }
-    if (nu - p.sinds < 450) return;
-    p.ding = d; p.vond = null; fout = null;
-    if (geopend.has(d)) p.vond = hier.ligt[d];
-    else if (mist(d)) zeg(hier.nodig === 'loep' ? 'vaag' : 'slot');
-    ctx.refresh();
+    if (nu - p.sinds < OPEN_MS) return;
+    if (isPoort(d)) { p.ding = d; fout = null; ctx.refresh(); return; } // de geheime deur gaat open op de gsm, met het teken
+    if (nu - laatst < RUST_MS || (hier.klopt && geopend.has(hier.doel))) return; // eerst even kijken naar wat er net openging
+    p.vast = d; p.boven = null;
+    gaOpen(c, d);
   }
   function beeld(nu) {
     const dt = Math.min(0.05, (nu - vorig) / 1000);
@@ -270,8 +271,9 @@ export function createGame(ctx) {
       if (K.extra) { q('.k-open[data-d="extra"]').classList.add('aan'); sfx.knock(); }
     }
     // na een tijd zonder vondst glinstert er iets
-    const kan = Object.keys(K.dingen).filter((d) => !geopend.has(d) && !mist(d) && !(isPoort(d) && !geopend.has(hier.doel)));
-    const wil = fase === 'zoek' && nu - laatst > HINT_MS && kan.length ? (kan.includes(hint) ? hint : kies(kan)) : null;
+    const kan = Object.keys(K.dingen).filter((d) => !geopend.has(d) && doetMee(d));
+    const best = kan.find(isPoort) || (geopend.size ? kan.find((d) => d === hier.doel) : null); // na één vondst wijst het de goede plek aan
+    const wil = fase === 'zoek' && nu - laatst > HINT_MS && kan.length ? best || (kan.includes(hint) ? hint : kies(kan)) : null;
     if (wil !== hint) { hint = wil; if (hint) sfx.twinkle(); }
     stage.querySelectorAll('.k-merken i').forEach((m) => {
       const d = m.dataset.d;
@@ -281,12 +283,12 @@ export function createGame(ctx) {
     const uit = nu < uitTot;
     g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, W * KLEIN, H * KLEIN);
-    g.fillStyle = `rgba(6, 7, 26, ${uit ? 0.97 : fase === 'klaar' ? 0.12 : fase === 'verdacht' ? 0.88 : fase === 'binnen' ? 0.5 : 0.78})`;
+    g.fillStyle = `rgba(6, 7, 26, ${uit ? 0.97 : fase === 'klaar' ? 0.12 : fase === 'verdacht' ? 0.88 : fase === 'binnen' ? 0.5 : 0.68})`;
     g.fillRect(0, 0, W * KLEIN, H * KLEIN);
     if (uit || (fase !== 'zoek' && fase !== 'gang')) return;
     g.globalCompositeOperation = 'destination-out';
     for (const c of players) {
-      const p = L[c], r = (215 + Math.sin(nu / 90 + p.x) * 3) * KLEIN;
+      const p = L[c], r = (250 + Math.sin(nu / 90 + p.x) * 3) * KLEIN;
       const v = g.createRadialGradient(p.x * KLEIN, p.y * KLEIN, r * 0.35, p.x * KLEIN, p.y * KLEIN, r);
       v.addColorStop(0, 'rgba(0,0,0,1)');
       v.addColorStop(1, 'rgba(0,0,0,0)');
@@ -295,8 +297,10 @@ export function createGame(ctx) {
     }
   }
   raf = requestAnimationFrame(beeld);
-  // Na een tijdje mag iedereen kiezen, dan moeten de gsm's dat ook weten.
-  const tel = setInterval(() => { if (fase === 'kaart' && performance.now() - kaartSinds > BEURT_MS) ctx.refresh(); }, 1000);
+  // Weten ze niet wie weg mag, of kozen ze fout? Dan lichten de juiste figuren op.
+  const hulp = () => (fout || performance.now() - vraagSinds > HULP_MS ? aanwijzing.mag.filter((v) => !weg.has(v)) : []);
+  // Na een tijdje mag iedereen kiezen of komt er hulp, dan moeten de gsm's dat ook weten.
+  const tel = setInterval(() => { if ((fase === 'kaart' && performance.now() - kaartSinds > BEURT_MS) || (fase === 'verdacht' && hulp().length)) ctx.refresh(); }, 1000);
 
   (async () => {
     q('.k-uur').innerHTML = klok(0);
@@ -307,15 +311,16 @@ export function createGame(ctx) {
   return {
     zaak,
     get hier() { return hier; },
+    get geopend() { return [...geopend]; },
     get schuil() { return schuil; },
     view(c) {
       const p = L[c];
       if (!p) return { screen: 'watch' };
       if (fase === 'begin') return { screen: 'k_intro', char: c };
       if (fase === 'kaart') return magKiezen(c) ? { screen: 'k_kaart', kamers: ALLE, gedaan: [...gedaan], fout } : { screen: 'wait', char: c, who: players[aanZet] };
-      if (fase === 'zoek' && p.ding) return { screen: 'k_ding', k: hier.k, ding: p.ding, poort: isPoort(p.ding), mist: geopend.has(p.ding) ? null : mist(p.ding), met: p.ding === hier.doel ? hier.nodig : null, vond: p.vond, fout };
-      if (fase === 'zoek' || fase === 'gang') return { screen: 'k_lamp', x: p.tx / W, y: p.ty / H, tas: tas && !geopend.has(hier.doel) ? hier.nodig : null };
-      if (fase === 'verdacht') { const { mag, ...i } = aanwijzing; return { screen: 'k_verdacht', i, weg: [...weg], fout }; }
+      if (fase === 'zoek' && p.ding) return { screen: 'k_ding', k: hier.k, ding: p.ding, tekens: hier.tekens, fout };
+      if (fase === 'zoek' || fase === 'gang') return { screen: 'k_lamp', x: p.tx / W, y: p.ty / H };
+      if (fase === 'verdacht') { const { mag, ...i } = aanwijzing; return { screen: 'k_verdacht', i, weg: [...weg], hulp: hulp(), fout }; }
       return { screen: 'watch', char: c };
     },
     input(c, m) {
@@ -330,8 +335,7 @@ export function createGame(ctx) {
       if (fase === 'kaart' && m.a === 'kamer' && ALLE.includes(m.v)) kiesKamer(c, m.v);
       if (fase === 'verdacht' && m.a === 'weg' && VERDACHT.includes(m.v)) streep(c, m.v);
       if (fase !== 'zoek' || !p.ding) return;
-      if (m.a === 'open' && !p.vond && !isPoort(p.ding) && !mist(p.ding)) gaOpen(c, p.ding);
-      if (m.a === 'teken' && isPoort(p.ding) && Object.hasOwn(TEKENS, m.v)) draaiTeken(c, m.v);
+      if (m.a === 'teken' && hier.tekens.includes(m.v)) draaiTeken(c, m.v);
       if (m.a === 'terug') { laatLos(c); ctx.refresh(); }
     },
     playerLeft(c) { if (!L[c]) return; laatLos(c); L[c].er = false; ctx.refresh(); },

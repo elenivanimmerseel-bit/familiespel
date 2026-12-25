@@ -8,32 +8,26 @@ export const schud = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0
 // Wie mag weg door deze aanwijzing?
 export const onschuldig = (a) => (a.soort === 'foto' ? a.wie : a.soort === 'afdruk' ? VERDACHT.filter((v) => isGroot(v) !== a.groot) : VERDACHT.filter((v) => !kanVliegen(v)));
 
-// Drie aanwijzingen. Elke aanwijzing schakelt minstens één verdachte uit, en na de derde blijft enkel de dader over.
+// Twee aanwijzingen, in willekeurige volgorde: een afdruk (groot of klein) en een foto met wie er dan nog overblijft.
+// Samen laten ze enkel de dader over. De krassen ('hoog') vielen weg: wie er kan vliegen was te moeilijk voor de jongsten.
 export function maakAanwijzingen(dader) {
-  const anderen = VERDACHT.filter((v) => v !== dader);
-  for (;;) {
-    const foto = () => ({ soort: 'foto', wie: schud(anderen).slice(0, 1 + Math.floor(Math.random() * 2)) });
-    const extra = kanVliegen(dader) && Math.random() < 0.6 ? { soort: 'hoog' } : foto();
-    const lijst = schud([{ soort: 'afdruk', groot: isGroot(dader) }, foto(), extra]);
-    const over = new Set(anderen);
-    const zinvol = lijst.every((a) => { const voor = over.size; onschuldig(a).forEach((v) => over.delete(v)); return over.size < voor; });
-    if (zinvol && !over.size) return lijst;
-  }
+  const groot = isGroot(dader);
+  return schud([{ soort: 'afdruk', groot }, { soort: 'foto', wie: schud(VERDACHT.filter((v) => v !== dader && isGroot(v) === groot)) }]);
 }
 export const nieuweZaak = (dader = kies(VERDACHT)) => ({ dader, aanwijzingen: maakAanwijzingen(dader) });
 
-// Wat ligt waar in deze kamer? Het doel (de aanwijzing, of op het einde het teken) heeft altijd
-// eerst iets anders nodig: een sleutel voor het slot, of een loep voor het spoor.
+const PLEKKEN = 4; // zoveel plekken per kamer kunnen open, de andere doen deze keer niet mee
+
+// Wat ligt waar in deze kamer? Een afdruk ligt altijd op de plek waar je wrijft, een foto of het teken ergens anders.
 export function vulKamer(k, aanwijzing) {
   const K = KAMERS[k], ligt = {};
-  const doel = aanwijzing && aanwijzing.soort === 'afdruk' ? K.spoor : K.slot;
-  const nodig = doel === K.spoor ? 'loep' : 'sleutel';
-  const t = kies(Object.keys(TEKENS));
+  const vrij = schud(Object.keys(K.dingen).filter((d) => d !== K.spoor && (aanwijzing || d !== K.schuil)));
+  const doel = aanwijzing && aanwijzing.soort === 'afdruk' ? K.spoor : vrij[0];
+  const tekens = schud(Object.keys(TEKENS)).slice(0, 3), t = tekens[0];
   ligt[doel] = aanwijzing || { soort: 'teken', t };
-  // In de laatste kamer blijft de schuilplek dicht tot iemand het teken kent.
-  const rest = schud(Object.keys(K.dingen).filter((d) => d !== doel && (aanwijzing || d !== K.schuil)));
-  ligt[rest[0]] = { soort: nodig };
+  // In de laatste kamer telt de geheime deur ook als plek. Die gaat pas mee als het teken gevonden is.
+  const rest = vrij.filter((d) => d !== doel).slice(0, PLEKKEN - (aanwijzing ? 1 : 2));
   const niets = schud(['spin', 'ogen', 'muis']);
-  rest.slice(1).forEach((d, i) => { ligt[d] = { soort: niets[i % niets.length] }; });
-  return { k, doel, nodig, ligt, teken: aanwijzing ? null : t, klopt: aanwijzing || null };
+  rest.forEach((d, i) => { ligt[d] = { soort: niets[i % niets.length] }; });
+  return { k, doel, ligt, teken: aanwijzing ? null : t, tekens: schud(tekens), klopt: aanwijzing || null };
 }
