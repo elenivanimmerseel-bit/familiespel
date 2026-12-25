@@ -15,13 +15,15 @@ import { Bak, M, V, clamp, lerp, smooth } from './fiets-kit.js';
 import { baan, HALF, RAND, DOZEN, EENDEN, PIJLEN, STERREN, schansHoogte } from './fiets-baan.js';
 import { maakWereld, ZON } from './fiets-wereld.js';
 import { maakFietser, isKind } from './fiets-figuur.js';
-import { VOORWERP, KANTEL } from './fiets-plaatjes.js';
+import { VOORWERP } from './fiets-plaatjes.js';
+import { DRAAI, KANTEL_NAAR } from './houvast.js';
+import { haalZin, zegZin } from './stem/stem.js';
 import { createGame as createGame2D } from './fiets-2d.js';
 
 const TOP = 19; // gewone snelheid (meter per seconde)
 const TURBO = 1.5; // zoveel keer sneller met turbo
 const MIN_RIJDERS = 6; // aangevuld met familie die niet speelt
-const WACHT_MIN = 5, WACHT_MAX = 25; // seconden wachten tot iedereen zijn stuur vast heeft
+const WACHT_MIN = 5, WACHT_MAX = 45; // seconden wachten tot iedereen zijn stuur vast heeft en geoefend heeft
 const NA_EERSTE = 22; // seconden na de eerste speler: de rest krijgt een duwtje
 const STER_VOL = 25; // zoveel sterren = volle punten
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -60,12 +62,11 @@ const CSS = `
 .r3 .lampen i.rood { background: #ff3b3b; box-shadow: 0 0 4vmin #ff3b3b; } .r3 .lampen i.groen { background: #3ad15a; box-shadow: 0 0 5vmin #3ad15a; }
 .r3 .lampen.weg2 { opacity: 0; transform: translateX(-50%) translateY(-20vmin); }
 .r3 .klaar { position: absolute; left: 0; right: 0; bottom: 4vmin; display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: 3vmin; }
-.r3 .klaar .p { position: relative; width: 17vmin; background: rgba(255,255,255,.92); border-radius: 3vmin; padding: 1.4vmin; box-shadow: 0 0 0 .9vmin var(--pc), 0 2vmin 0 .4vmin rgba(0,0,0,.18); }
-.r3 .klaar .p > svg { width: 100%; transition: transform .08s linear; }
-.r3 .klaar .p .kant { width: 100%; margin-top: 1vmin; } .r3 .klaar .p.ok .kant { display: none; }
+.r3 .klaar .p { position: relative; display: flex; align-items: center; justify-content: center; gap: 1vmin; width: 39vmin; height: 24vmin; background: rgba(255,255,255,.92); border-radius: 3vmin; padding: 1.4vmin; box-shadow: 0 0 0 .9vmin var(--pc), 0 2vmin 0 .4vmin rgba(0,0,0,.18); }
+.r3 .klaar.veel .p { width: 27vmin; height: 17vmin; }
+.r3 .klaar .p > svg { width: 36%; height: 100%; flex: none; transition: transform .08s linear; }
+.r3 .klaar .p .kant { width: 62%; } .r3 .klaar .p .kant svg { width: 100%; } .r3 .klaar .p.ok .kant { display: none; } .r3 .klaar .p.ok > svg { width: 60%; }
 .r3 .klaar .p .vink { display: none; position: absolute; right: -2.5vmin; top: -2.5vmin; width: 7vmin; } .r3 .klaar .p.ok .vink { display: block; animation: r3pop .4s; }
-.r3 .kantel-gsm { transform-origin: 100px 70px; animation: r3kantel 1.8s ease-in-out infinite; }
-@keyframes r3kantel { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes r3pop { 0% { transform: scale(.3); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @keyframes r3draai { to { transform: rotate(5deg) scale(1.05); } }`;
 
@@ -154,7 +155,7 @@ function race(ctx, renderer) {
       ${Array.from({ length: rijen - 1 }, (_, i) => `<div class="rand" style="top:calc(${((i + 1) / rijen) * 100}% - 3px);left:0;height:6px;width:100%"></div>`).join('')}
       <div class="weg" style="top:${rijen > 1 ? `calc(${100 / rijen}% - .7em)` : '4.5em'}">${rijders.map((r) => `<i class="${r.npc ? 'npc' : ''}" style="--pc:${CHAR[r.c].color}">${avatarSVG(r.c)}</i>`).join('')}</div>
     </div>
-    <div class="klaar">${mensen.map((r) => `<div class="p" style="--pc:${CHAR[r.c].color}">${avatarSVG(r.c)}<div class="kant">${KANTEL}</div><div class="vink">${ICONS.check}</div></div>`).join('')}</div>
+    <div class="klaar ${mensen.length > 4 ? 'veel' : ''}">${mensen.map((r) => `<div class="p" style="--pc:${CHAR[r.c].color}">${avatarSVG(r.c)}<div class="kant">${DRAAI(CHAR[r.c].color)}</div><div class="vink">${ICONS.check}</div></div>`).join('')}</div>
     <div class="lampen weg2"><i></i><i></i><i></i></div>`;
   const vakEl = [...hud.querySelectorAll('.vak')], wegI = [...hud.querySelectorAll('.weg i')], wegEl = hud.querySelector('.weg');
   mensen.forEach((r, i) => {
@@ -192,6 +193,8 @@ function race(ctx, renderer) {
 
   /* ------------------------------------------------ verloop */
   let fase = 'wacht'; // wacht | start | race | finale | klaar
+  let gezegd = false;
+  haalZin('fiets_gsm');
   let t = 0, raceT = 0, eersteT = null, plaats = 0;
   const fx = (r, k) => { if (!r.npc) { r.fx = { n: r.fx.n + 1, k }; ctx.refresh(); } };
 
@@ -395,6 +398,7 @@ function race(ctx, renderer) {
   function stap(dt) {
     t += dt;
     if (fase === 'wacht') {
+      if (!gezegd && t > 3) { gezegd = true; zegZin('fiets_gsm'); } // "Kantel je gsm naar links en rechts"
       mensen.forEach((r) => { r.stuur += (r.doel - r.stuur) * Math.min(1, dt * 12); r.ui.p.classList.toggle('ok', r.klaar); r.ui.p.firstElementChild.style.transform = `rotate(${r.stuur * 28}deg)`; });
       const wachten = mensen.filter((r) => !r.klaar && ctx.isOnline(r.c));
       if ((t > WACHT_MIN && !wachten.length) || t > WACHT_MAX) naarStart();
@@ -569,7 +573,13 @@ function race(ctx, renderer) {
       const r = P[char];
       if (!r) return;
       if (msg.a === 'stuur') { const v = Number(msg.v); if (Number.isFinite(v)) { r.doel = clamp(v, -1, 1); r.stuurT = t; } }
-      else if (msg.a === 'klaar' && !r.klaar) { r.klaar = true; if (fase === 'wacht') sfx.pop(); ctx.refresh(); }
+      else if (msg.a === 'oefen') { // de gsm toont een stap van de oefening: op de tv hetzelfde plaatje
+        const n = clamp(Number(msg.n) || 0, 0, 2) | 0;
+        if (fase !== 'wacht' || n === r.oefen) return;
+        if (n > (r.oefen || 0)) sfx.pop();
+        r.oefen = n;
+        r.ui.p.querySelector('.kant').innerHTML = n ? KANTEL_NAAR(n === 1 ? -1 : 1, CHAR[r.c].color) : DRAAI(CHAR[r.c].color);
+      } else if (msg.a === 'klaar' && !r.klaar) { r.klaar = true; if (fase === 'wacht') sfx.pop(); ctx.refresh(); }
       else if (msg.a === 'voorwerp') gebruik(r);
     },
     playerLeft(char) { if (P[char]) { P[char].doel = 0; P[char].stuurT = -9; } },

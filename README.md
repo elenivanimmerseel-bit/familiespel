@@ -53,7 +53,8 @@ Nodig: Python 3.11 met `pip install bpy==4.5.18 pillow`. In de map `tools`:
 - `fiets-vacht.js` : zachte vacht voor de schapen, de konijnen en de wollige truien
 - `fiets-figuur.js` : de familie in 3D op de fiets, in dezelfde stijl als de beelden in `fig/` (kleuren komen uit `art.js`)
 - `fiets-kit.js` en `fiets-plaatjes.js` : bouwdoos en plaatjes
-- `stuur.js` en `stuur.css` : de gsm als stuur (kantelen, schudden, of slepen met de vinger)
+- `stuur.js` en `stuur.css` : de gsm als stuur, dwars vasthouden (kantelen, schudden, of slepen met de vinger), met een korte oefening voor de start
+- `houvast.js` : de plaatjes die tonen hoe je de gsm vasthoudt
 - `fiets-2d.js` : de vorige getekende versie, start vanzelf als het scherm geen 3D aankan
 - `vendor/three.min.js` : Three.js 0.188 (MIT-licentie), enkel de gebruikte delen
 - Testen op de laptop: tik op de startknop, stuur met de pijltjes, spatie = voorwerp.

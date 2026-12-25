@@ -7,7 +7,7 @@ import { stuurScherm } from './stuur.js';
 import { uitlegSVG } from './uitleg.js';
 import { haalZin, zegZin, stopZin } from './stem/stem.js';
 import { slingScreen } from './katapult.js';
-import { zetVast, magDraaien, onHou } from './vast.js';
+import { zetVast, onHou } from './vast.js';
 import { SPEUR } from './kasteel/gsm.js';
 import { veegScherm, springScherm, visScherm, doeScherm } from './gebaren.js';
 
@@ -113,7 +113,6 @@ function render(v) {
   // Kaart sluiten als het scherm wisselt, of als iemand anders net dat figuurtje koos.
   if (kaartVoor && (kaartVoor.screen !== v.screen || (v.taken && v.taken.includes(kaartVoor.id)))) sluitKaart();
   view = v;
-  magDraaien(v.screen === 'stuur');
   document.body.style.setProperty('--pc', v.char ? CHAR[v.char].color : '#ff7a1a');
   // Niet opnieuw tekenen als er niets wezenlijks veranderde (knoppen blijven dan "warm").
   const key = JSON.stringify(v);

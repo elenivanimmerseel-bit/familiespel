@@ -12,24 +12,18 @@ const TERUG_BUFFER = 5; // zoveel keer na elkaar op "terug" duwen blijft zeker i
 const HOU_MS = 700;
 
 /* ------------------------------------------------------ volledig scherm */
-let vrijDraaien = false; // in de race mag het scherm meedraaien, stuur.js rekent daarop
+// Ook in de race blijft het scherm rechtop: stuur.js tekent zelf een kwartslag gedraaid.
 function draaislot() {
   const o = window.screen && screen.orientation;
   if (!o || !document.fullscreenElement) return;
   try {
-    if (vrijDraaien) o.unlock();
-    else if (o.lock) o.lock('portrait').catch(() => {});
+    if (o.lock) o.lock('portrait').catch(() => {});
   } catch (e) {}
 }
 function volledig() {
   const el = document.documentElement;
   if (APPLE || document.fullscreenElement || !el.requestFullscreen) return;
   try { Promise.resolve(el.requestFullscreen({ navigationUI: 'hide' })).then(draaislot, () => {}); } catch (e) {}
-}
-export function magDraaien(ja) {
-  if (vrijDraaien === ja) return;
-  vrijDraaien = ja;
-  draaislot();
 }
 
 /* ----------------------------------------------------------- terugknop */
